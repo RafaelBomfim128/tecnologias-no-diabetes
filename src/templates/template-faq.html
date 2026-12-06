@@ -1,175 +1,86 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="smooth-scroll">
+{{#> layout title="Dúvidas frequentes" description="Respostas para as mensagens e problemas mais comuns com sensores, xDrip, Juggluco, Nightscout e bombas." nav="duvidas"}}
+<section class="hero-cat dots theme-light" style="--cat: #5B3FD6" id="hero-section">
+    {{> hero-art-icon name="circle-help"}}
+    <div class="hero-cat__in">
+        <a class="hero-cat__back" href="index.html">{{icon "chevron-left" "ico-sm"}}Início</a>
+        <h1 class="hero-cat__title" id="faq-main-title">Dúvidas frequentes</h1>
+        <p class="hero-cat__text" id="faq-main-description">Digite a mensagem que aparece no celular ou escolha o aparelho.</p>
+        <p class="hero-cat__count">{{plural questionAnswer.length "pergunta" "perguntas"}}</p>
+        <form class="field" role="search" action="javascript:void(0)" data-filter-form>
+            <label class="sr-only" for="search-bar">Buscar uma dúvida</label>
+            {{icon "search"}}
+            <input type="search" id="search-bar" placeholder="Ex.: sinal perdido" autocomplete="off" enterkeyhint="search" data-filter-input>
+        </form>
+    </div>
+</section>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ - Perguntas Frequentes - Tecnologias no Diabetes</title>
-    <meta name="description" content="Encontre respostas para as perguntas mais frequentes sobre diabetes, tecnologias, bombas de insulina, sensores de glicose e muito mais.">
-    <link rel="icon" type="image/png" href="./img/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg" />
-    <link rel="shortcut icon" href="./img/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Tecnologias no Diabetes" />
-    <link rel="manifest" href="./img/site.webmanifest" />
-    <link rel="stylesheet" href="./css/tailwind.css">
-    <link rel="stylesheet" href="./css/geral.css">
-    <link rel="stylesheet" href="./css/faq.css">
-    <script id="theme-init-script">
-        (function () {
-            try {
-                if (localStorage.getItem('theme') === 'night') {
-                    document.documentElement.classList.add('night');
-                }
-            } catch (e) {}
-        })();
-    </script>
-</head>
-
-<body class="bg-gray-50" id="body-faq">
-    {{> view-counter }}
-    {{> menu }}
-    
-    <main class="min-h-screen">
-        <!-- Breadcrumb -->
-        <div class="bg-white border-b">
-            <div class="container-custom py-3">
-                <nav class="flex items-center text-sm text-gray-600" aria-label="Breadcrumb">
-                    <a href="index.html" class="hover:text-diabetes-primary transition-colors">
-                        <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                        </svg>
-                        Início
-                    </a>
-                    <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                    </svg>
-                    <span class="text-diabetes-primary font-medium">FAQ</span>
-                </nav>
-            </div>
+<div class="wrap" data-filter-scope>
+    {{#if featured.length}}
+    <section class="sec" aria-labelledby="faq-featured-title" id="mais-procuradas" data-hide-when-filtering>
+        <div class="sec__head">
+            <h2 class="sec__title" id="faq-featured-title">Mais procuradas</h2>
         </div>
+        <ul class="rows">
+            {{#each featured}}
+            <li>
+                <a class="row tone-high" href="{{url}}">
+                    <span class="row__icon">{{icon "circle-help"}}</span>
+                    <span class="row__text"><span class="row__title">{{question}}</span></span>
+                    {{icon "chevron-right" "row__end"}}
+                </a>
+            </li>
+            {{/each}}
+        </ul>
+    </section>
+    {{/if}}
 
-        {{> notificacoes }}
+    {{#if deviceFilters.length}}
+    <p class="filter-label" id="faq-device-label">Aparelho ou app</p>
+    <div class="chips" role="group" aria-labelledby="faq-device-label" data-cy="faq-device-filters">
+        <button type="button" class="chip" aria-pressed="true" data-filter="all" data-filter-group="cat">Todos</button>
+        {{#each deviceFilters}}
+        <button type="button" class="chip{{#if image}} chip--img{{/if}}" aria-pressed="false" data-filter="{{id}}" data-filter-group="cat">
+            {{#if image}}<img class="chip__img" src="{{image}}" alt="" width="28" height="28" loading="lazy">{{else}}{{icon icon "ico-sm"}}{{/if}}
+            {{label}} <span class="chip__n">{{count}}</span>
+        </button>
+        {{/each}}
+    </div>
+    {{/if}}
 
-        <!-- Hero Section -->
-        <div class="hero mb-12 relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 shadow-2xl mx-4 md:mx-auto md:max-w-7xl animate-fade-in mt-6" id="hero-section">
-            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"></div>
-            
-            <div class="container-custom relative z-10 md:py-20 text-center max-w-5xl mx-auto pl-0 pr-0">
-                <div class="w-14 h-14 mx-auto mb-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-lg animate-bounce">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                </div>
-                
-                <h1 id="faq-main-title" class="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight text-white animate-slide-up">
-                    Perguntas Frequentes
-                </h1>
-                
-                <p id="faq-main-description" class="text-sm md:text-xl mb-8 text-indigo-100 max-w-2xl mx-auto leading-relaxed animate-slide-up" style="animation-delay: 0.1s;">
-                    Encontre respostas rápidas sobre diabetes, tecnologias, bombas de insulina, sensores e muito mais
-                </p>
+    {{#if subjectFilters.length}}
+    <p class="filter-label" id="faq-subject-label">Assunto</p>
+    <div class="chips" role="group" aria-labelledby="faq-subject-label" data-cy="faq-subject-filters">
+        <button type="button" class="chip" aria-pressed="true" data-filter="all" data-filter-group="sub">Todos</button>
+        {{#each subjectFilters}}
+        <button type="button" class="chip" aria-pressed="false" data-filter="{{id}}" data-filter-group="sub">{{icon icon "ico-sm"}}{{label}} <span class="chip__n">{{count}}</span></button>
+        {{/each}}
+    </div>
+    {{/if}}
 
-                <div class="flex flex-wrap items-center justify-center gap-2.5 md:gap-3 text-xs md:text-sm font-semibold animate-slide-up" style="animation-delay: 0.2s;">
-                    <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-full px-3.5 py-1.5 text-white flex items-center gap-1.5">
-                        <span>💬</span>
-                        <span>Respostas Verificadas</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-full px-3.5 py-1.5 text-white flex items-center gap-1.5">
-                        <span>⚡</span>
-                        <span>Acesso Rápido</span>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-full px-3.5 py-1.5 text-white flex items-center gap-1.5">
-                        <span>📋</span>
-                        <span>{{questionAnswer.length}} Perguntas</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Search and FAQ Content -->
-        <section id="section-faq" class="container-custom">
-            <div class="max-w-4xl mx-auto">
-                <!-- Search Bar -->
-                <div class="mb-4 mt-4 animate-slide-up">
-                    <form id="search-form" action="javascript:void(0);" class="relative" aria-label="Pesquisar perguntas">
-                        <div class="relative">
-                            <input 
-                                type="text" 
-                                id="search-bar" 
-                                placeholder="🔍 Pesquise por título ou palavras-chave..." 
-                                aria-label="Pesquisar perguntas"
-                                class="input pl-12 text-base"
-                            />
-                        </div>
-                    </form>
-                </div>
-
-                <!-- FAQ Items -->
-                <div class="faq space-y-4" id="faq-list">
-                    {{#each questionAnswer}}
-                    <div class="faq-item bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden animate-slide-up border-2 border-transparent" 
-                         style="animation-delay: {{@index}}00ms;"
-                         data-cy="faq-item" 
-                         id="faq-item-{{this.id}}" 
-                         data-id="{{this.id}}">
-                        <button data-cy="faq-question" 
-                                class="faq-question w-full text-left px-6 py-4 flex items-center justify-between gap-6 hover:bg-gray-50 transition-colors group" 
-                                id="faq-question-{{this.id}}">
-                            <span class="text-lg font-semibold text-gray-800 group-hover:text-diabetes-primary transition-colors pr-4">
-                                {{this.question}}
-                            </span>
-                            <span class="arrow flex-shrink-0 ml-auto" id="faq-arrow-{{this.id}}"></span>
-                        </button>
-                        <div data-cy="faq-answer" 
-                             class="faq-answer text-gray-700 mb-2 leading-relaxed border-t border-gray-100 overflow-hidden transition-all duration-300" 
-                             id="faq-answer-{{this.id}}"
-                             style="max-height: 0; padding-top: 0; padding-bottom: 0; padding-left: 1.5rem; padding-right: 1.5rem;">
-                            <div class="flex items-start gap-3">
-                                <div class="flex-1 faq-content">
-                                    {{{this.answer}}}
-                                </div>
-                                <a data-cy="faq-link-share" 
-                                   href="#" 
-                                   target="_blank" 
-                                   class="share-icon whatsapp" 
-                                   id="faq-share-btn-whatsapp-{{this.id}}"
-                                   title="Compartilhar no WhatsApp">
-                                    <img data-cy="faq-img-link-share" 
-                                         id="whatsapp-icon-{{this.id}}" 
-                                         src="./img/whatsapp-icon.png" 
-                                         alt="Compartilhar no WhatsApp" 
-                                         class="w-6 h-6" />
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    {{/each}}
-                </div>
-
-                <!-- No Results Message -->
-                <div id="no-results" class="text-center py-12 hidden">
-                    <div class="text-6xl mb-4">🔍</div>
-                    <h3 class="text-2xl font-bold text-gray-700 mb-2">Nenhum resultado encontrado</h3>
-                    <p class="text-gray-600">Tente usar outras palavras-chave na sua busca</p>
+    <div class="faq-list" data-filter-list id="faq-list">
+        {{#each questionAnswer}}
+        <details class="faq" id="faq-{{id}}" data-id="{{id}}" data-cy="faq-item" data-search="{{search}}" data-filters="{{filters}}" data-title="{{question}}">
+            <summary class="faq__q" data-cy="faq-question"><span>{{question}}</span>{{icon "chevron-down" "faq__chev"}}</summary>
+            <div class="faq__a" data-cy="faq-answer">
+                {{> faq-answer item=this}}
+                <div class="faq__actions">
+                    <button type="button" class="act act-soft act-sm" data-copy-link="{{url}}">{{icon "copy" "ico-sm"}}<span>Copiar link</span></button>
+                    <button type="button" class="act act-ghost act-sm" data-share-link="{{url}}" data-share-title="{{question}}" data-cy="faq-link-share">{{icon "share-2" "ico-sm"}}<span>Compartilhar</span></button>
                 </div>
             </div>
-        </section>
-    </main>
+        </details>
+        {{/each}}
+    </div>
 
-    {{> social-media }}
-    {{> footer }}
-    
-    <script>
-        window.env = {
-            API_BASE_URL: "{{apiBaseUrl}}",
-            API_KEY: "{{apiKey}}",
-            MOST_RECENT_NOTIFICATION_ID: "{{mostRecentNotificationId}}",
-        };
-    </script>
-    <script src="./js/geral.js"></script>
-    <script src="./js/faq.js"></script>
-    <script src="./js/barra-pesquisa.js"></script>
-</body>
+    <div class="empty" id="no-results" hidden>
+        <strong>Nenhuma dúvida encontrada</strong>
+        Tente outra palavra ou <a href="#" data-open-search>busque no site todo</a>.
+    </div>
 
-</html>
+    <p class="faq-disclaimer">As respostas tratam da tecnologia. Decisões sobre o tratamento são com a equipe de saúde.</p>
+
+    <div style="margin-top:1.5rem">
+        {{> wa-card href="grupos.html" title="Não achou sua dúvida?" desc="Pergunte no grupo do WhatsApp da comunidade" action="Ver grupos"}}
+    </div>
+</div>
+{{/layout}}

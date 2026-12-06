@@ -1,524 +1,137 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="smooth-scroll">
+{{#> layout pageTitle="Tecnologias no Diabetes: apps, tutoriais e ferramentas" nav="inicio"}}
+<section class="hero-home dots" id="hero-section" aria-labelledby="main-title">
+    <div class="hero-home__in">
+        <div class="hero-home__art">{{> hero-illustration}}</div>
+        <div class="hero-home__copy">
+            <p class="hero-home__pill">{{icon "heart" "ico-sm"}}Gratuito e feito por voluntários</p>
+            <h1 class="hero-home__title" id="main-title">Tecnologia no diabetes, explicada passo a passo</h1>
+            <p class="hero-home__text" id="main-description">Vídeos, aplicativos e materiais para usar sensores, bombas, celulares e relógios no dia a dia.</p>
+            <form class="field" role="search" action="javascript:void(0)" data-search-launcher>
+                <label class="sr-only" for="home-search">Buscar no site</label>
+                {{icon "search"}}
+                <input type="search" id="home-search" placeholder="Busque: xDrip, Libre, calibrar…" autocomplete="off" enterkeyhint="search" data-open-search-input>
+            </form>
+        </div>
+    </div>
+</section>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tecnologias no Diabetes 💉🩸💻📱</title>
-    <meta name="description" content="Explore aplicativos, tutoriais e ferramentas para facilitar o gerenciamento do diabetes com tecnologia">
-    <link rel="icon" type="image/png" href="./img/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg" />
-    <link rel="shortcut icon" href="./img/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Tecnologias no Diabetes" />
-    <link rel="manifest" href="./img/site.webmanifest" />
-    <!-- Tailwind CSS -->
-    <link rel="stylesheet" href="./css/tailwind.css">
-    <link rel="stylesheet" href="./css/geral.css">
-    <script id="theme-init-script">
-        (function () {
-            try {
-                if (localStorage.getItem('theme') === 'night') {
-                    document.documentElement.classList.add('night');
-                }
-            } catch (e) {}
-        })();
-    </script>
-</head>
+<div class="wrap">
+    <section class="sec" id="recursos" aria-labelledby="tasks-title">
+        <div class="sec__head">
+            <h2 class="sec__title" id="tasks-title">O que você precisa hoje?</h2>
+        </div>
+        <div class="grid-2">
+            <a class="task tone-brand" href="downloads.html" id="card-downloads">
+                <span class="task__icon">{{icon "download"}}</span>
+                <span class="task__title" id="downloads-title">Baixar aplicativos</span>
+                <span class="task__hint" id="downloads-description">{{stats.downloads}} apps com link direto</span>
+            </a>
+            <a class="task tone-range" href="tutoriais.html" id="card-tutorials">
+                <span class="task__icon">{{icon "circle-play"}}</span>
+                <span class="task__title" id="tutorials-title">Ver tutoriais</span>
+                <span class="task__hint" id="tutorials-description">{{stats.tutorials}} vídeos e guias passo a passo</span>
+            </a>
+            <a class="task tone-high" href="faq.html" id="card-faq">
+                <span class="task__icon">{{icon "circle-help"}}</span>
+                <span class="task__title" id="faq-title">Tirar uma dúvida</span>
+                <span class="task__hint" id="faq-description">Respostas para os problemas mais comuns</span>
+            </a>
+            <a class="task tone-low" href="ferramentas.html" id="card-useful-tools">
+                <span class="task__icon">{{icon "wrench"}}</span>
+                <span class="task__title" id="useful-tools-title">Usar uma ferramenta</span>
+                <span class="task__hint" id="useful-tools-description">QR Code do sensor, Nightscout e mais</span>
+            </a>
+        </div>
+        <div style="margin-top:0.75rem">
+            {{> wa-card href="grupos.html" title="Grupos do WhatsApp" desc="Tire dúvidas com outras famílias e com os voluntários" action="Ver grupos"}}
+        </div>
+    </section>
 
-<body id="body-main" class="bg-gray-50">
-    {{> view-counter }}
-    {{> menu }}
-    
-    <main class="container-custom py-6 md:py-8">
-        {{> notificacoes }}
+    {{#if sensors.length}}
+    <section class="sec" aria-labelledby="sensors-title">
+        <div class="sec__head">
+            <h2 class="sec__title" id="sensors-title">Escolha o seu sensor</h2>
+            <a class="sec__link" href="tutoriais-sensores.html">Ver todos</a>
+        </div>
+        <div class="rail">
+            {{#each sensors}}
+            <a class="sensor theme-{{theme}}" href="{{url}}" style="--cat: {{color}}">
+                <span class="sensor__img dots"><img src="{{image}}" alt="" loading="lazy" width="100" height="84"></span>
+                <span class="sensor__name">{{title}}</span>
+                <span class="sensor__count">{{plural count "tutorial" "tutoriais"}}</span>
+            </a>
+            {{/each}}
+            {{#if startCategory}}
+            <a class="sensor sensor--help" href="{{startCategory.url}}">
+                <span class="sensor__img">{{icon "circle-help" "ico-xl"}}</span>
+                <span class="sensor__name">Não sei por onde começar</span>
+                <span class="sensor__count">Ver o básico</span>
+            </a>
+            {{/if}}
+        </div>
+    </section>
+    {{/if}}
 
-        <div class="mb-12 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0078d7] to-[#003d7a] shadow-2xl" id="hero-section">
-            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"></div>
-            
-            <div class="relative z-10 px-6 py-16 md:py-24 text-center max-w-5xl mx-auto">
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 shadow-sm text-white font-medium text-sm mb-8 animate-slide-up">
-                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                    Tecnologias no Diabetes
-                </div>
-                
-                <h1 id="main-title" class="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-6 animate-slide-up tracking-tight text-white" style="animation-delay: 0.1s;">
-                    Gerencie o diabetes com a ajuda da <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-cyan-200">tecnologia</span>
-                </h1>
-                
-                <p id="main-description" class="text-lg md:text-xl lg:text-2xl mb-10 text-blue-100 max-w-3xl mx-auto animate-slide-up leading-relaxed" style="animation-delay: 0.2s;">
-                    Explore aplicativos modernos, tutoriais completos e ferramentas essenciais para simplificar o seu dia a dia.
-                </p>
-                
-                <a href="#recursos" id="start-now" class="btn btn-lg bg-white text-blue-700 hover:bg-gray-50 hover:shadow-lg hover:shadow-white/20 transition-all duration-300 animate-scale-in inline-flex items-center gap-3 px-8 py-4 rounded-full group font-bold text-lg" style="animation-delay: 0.4s;">
-                    <span>Comece Agora</span>
-                    <svg class="w-5 h-5 group-hover:translate-y-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
-                    </svg>
+    {{#if latestNotification}}
+    <section class="sec" aria-labelledby="news-title">
+        <div class="sec__head">
+            <h2 class="sec__title" id="news-title">Novidades</h2>
+            <a class="sec__link" href="notificacoes.html" data-mark-read>Todos os avisos</a>
+        </div>
+        <a class="news" href="detalhes-aviso-{{latestNotification.id}}.html" data-mark-read>
+            <span class="news__date">Aviso de {{latestNotification.date}}</span>
+            <span class="news__title">{{latestNotification.title}}</span>
+            <span class="news__more">Ler o aviso {{icon "chevron-right" "ico-sm"}}</span>
+        </a>
+        {{#if recentTutorials.length}}
+        <h3 class="sec__sub">Tutoriais adicionados por último</h3>
+        <ul class="rows">
+            {{#each recentTutorials}}
+            <li>
+                <a class="row" href="{{meta.url}}#{{shortPath}}">
+                    <span class="thumb theme-{{meta.theme}}" style="--cat: {{meta.color}}">
+                        {{icon kind.icon}}
+                        {{#if kind.thumb}}<img src="{{kind.thumb}}" alt="" loading="lazy" width="72" height="44" onerror="this.remove()">{{/if}}
+                    </span>
+                    <span class="row__text">
+                        <span class="row__title">{{title}}</span>
+                        <span class="row__desc">{{meta.title}}</span>
+                    </span>
+                    {{icon "chevron-right" "row__end"}}
                 </a>
-            </div>
+            </li>
+            {{/each}}
+        </ul>
+        {{/if}}
+    </section>
+    {{/if}}
+
+    <section class="sec" aria-labelledby="tools-title" id="tools-showcase">
+        <div class="sec__head">
+            <h2 class="sec__title" id="tools-title">Ferramentas</h2>
+            <a class="sec__link" href="ferramentas.html">Ver todas</a>
         </div>
+        <ul class="rows">
+            {{#each tools}}{{> tool-row}}{{/each}}
+        </ul>
+    </section>
 
-        <!-- Seção de Recursos -->
-        <div class="mb-8">
-            <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-3 animate-slide-up">
-                Explore Nossos Recursos
-            </h2>
-            <p class="text-center text-gray-600 mb-8 max-w-2xl mx-auto animate-slide-up" style="animation-delay: 0.1s;">
-                Tudo que você precisa para dominar as tecnologias no diabetes em um só lugar
-            </p>
+    <section class="sec" aria-labelledby="also-title">
+        <div class="sec__head">
+            <h2 class="sec__title" id="also-title">Também no site</h2>
         </div>
-        
-        <div id='recursos' class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 mb-12">
-            <!-- Card Downloads -->
-            <a href="downloads.html" id="card-downloads" class="premium-card group animate-fade-in cursor-pointer rounded-2xl p-4 sm:p-6" style="animation-delay: 0.1s">
-                <div class="card-body text-center flex flex-col items-center h-full" id="card-downloads-inner">
-                    <div class="w-12 h-12 sm:w-16 sm:h-16 mb-3 sm:mb-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                    </div>
-                    <h5 class="card-title text-lg sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3 leading-tight" id="downloads-title">Downloads</h5>
-                    <p class="card-text text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 flex-grow leading-tight" id="downloads-description">
-                        Baixe os aplicativos
-                    </p>
-                    <div id="open-downloads" class="mt-auto inline-flex items-center gap-1 sm:gap-2 text-blue-600 font-semibold group-hover:gap-2 transition-all duration-300 bg-blue-50 px-2 sm:px-4 py-2 rounded-lg group-hover:bg-blue-100 w-full justify-center text-sm sm:text-base">
-                        <span>Acessar</span>
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
-                    </div>
-                </div>
+        <div class="grid-2">
+            <a class="task tone-brand" href="conteudos-uteis-categorias.html" id="card-useful-contents">
+                <span class="task__icon">{{icon "book-open"}}</span>
+                <span class="task__title" id="useful-contents-title">Materiais educativos</span>
+                <span class="task__hint" id="useful-contents-description">PDFs para ler, baixar e imprimir</span>
             </a>
-
-            <!-- Card Tutoriais -->
-            <a href="tutoriais.html" id="card-tutorials" class="premium-card group animate-fade-in cursor-pointer rounded-2xl p-4 sm:p-6" style="animation-delay: 0.2s">
-                <div class="card-body text-center flex flex-col items-center h-full" id="card-tutorials-inner">
-                    <div class="w-12 h-12 sm:w-16 sm:h-16 mb-3 sm:mb-5 rounded-full bg-green-50 text-green-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-green-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                        </svg>
-                    </div>
-                    <h5 class="card-title text-lg sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3 leading-tight" id="tutorials-title">Tutoriais</h5>
-                    <p class="card-text text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 flex-grow leading-tight" id="tutorials-description">
-                        Aprenda com vídeos passo a passo
-                    </p>
-                    <div id="open-tutorials" class="mt-auto inline-flex items-center gap-1 sm:gap-2 text-green-600 font-semibold group-hover:gap-2 transition-all duration-300 bg-green-50 px-2 sm:px-4 py-2 rounded-lg group-hover:bg-green-100 w-full justify-center text-sm sm:text-base">
-                        <span>Aprender</span>
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
-                    </div>
-                </div>
-            </a>
-
-            <!-- Card FAQ -->
-            <a href="faq.html" id="card-faq" class="premium-card group animate-fade-in cursor-pointer rounded-2xl p-4 sm:p-6" style="animation-delay: 0.3s">
-                <div class="card-body text-center flex flex-col items-center h-full" id="card-faq-inner">
-                    <div class="w-12 h-12 sm:w-16 sm:h-16 mb-3 sm:mb-5 rounded-full bg-cyan-50 text-cyan-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-cyan-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                    <h5 class="card-title text-lg sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3 leading-tight" id="faq-title">Dúvidas (FAQ)</h5>
-                    <p class="card-text text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 flex-grow leading-tight" id="faq-description">
-                        Respostas para perguntas comuns
-                    </p>
-                    <div id="open-faq" class="mt-auto inline-flex items-center gap-1 sm:gap-2 text-cyan-600 font-semibold group-hover:gap-2 transition-all duration-300 bg-cyan-50 px-2 sm:px-4 py-2 rounded-lg group-hover:bg-cyan-100 w-full justify-center text-sm sm:text-base">
-                        <span>Explorar</span>
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
-                    </div>
-                </div>
-            </a>
-
-            <!-- Card Quiz -->
-            <a href="quiz.html" id="card-quiz" class="premium-card group animate-fade-in cursor-pointer rounded-2xl p-4 sm:p-6" style="animation-delay: 0.4s">
-                <div class="card-body text-center flex flex-col items-center h-full" id="card-quiz-inner">
-                    <div class="w-12 h-12 sm:w-16 sm:h-16 mb-3 sm:mb-5 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-purple-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
-                        </svg>
-                    </div>
-                    <h5 class="card-title text-lg sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3 leading-tight" id="quiz-title">Quiz</h5>
-                    <p class="card-text text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 flex-grow leading-tight" id="quiz-description">
-                        Teste seus conhecimentos do dia a dia
-                    </p>
-                    <div id="open-quiz" class="mt-auto inline-flex items-center gap-1 sm:gap-2 text-purple-600 font-semibold group-hover:gap-2 transition-all duration-300 bg-purple-50 px-2 sm:px-4 py-2 rounded-lg group-hover:bg-purple-100 w-full justify-center text-sm sm:text-base">
-                        <span>Jogar</span>
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
-                    </div>
-                </div>
-            </a>
-
-            <!-- Card Conteúdos Úteis -->
-            <a href="conteudos-uteis-categorias.html" id="card-useful-contents" class="premium-card group animate-fade-in cursor-pointer rounded-2xl p-4 sm:p-6" style="animation-delay: 0.5s">
-                <div class="card-body text-center flex flex-col items-center h-full" id="card-useful-contents-inner">
-                    <div class="w-12 h-12 sm:w-16 sm:h-16 mb-3 sm:mb-5 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-                        </svg>
-                    </div>
-                    <h5 class="card-title text-lg sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3 leading-tight" id="useful-contents-title">Conteúdos</h5>
-                    <p class="card-text text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 flex-grow leading-tight" id="useful-contents-description">
-                        Materiais informativos e educativos
-                    </p>
-                    <div id="open-useful-contents" class="mt-auto inline-flex items-center gap-1 sm:gap-2 text-indigo-600 font-semibold group-hover:gap-2 transition-all duration-300 bg-indigo-50 px-2 sm:px-4 py-2 rounded-lg group-hover:bg-indigo-100 w-full justify-center text-sm sm:text-base">
-                        <span>Explorar</span>
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
-                    </div>
-                </div>
-            </a>
-
-            <!-- Card Ferramentas -->
-            <a href="ferramentas.html" id="card-useful-tools" class="premium-card group animate-fade-in cursor-pointer rounded-2xl p-4 sm:p-6" style="animation-delay: 0.6s">
-                <div class="card-body text-center flex flex-col items-center h-full" id="card-useful-tools-inner">
-                    <div class="w-12 h-12 sm:w-16 sm:h-16 mb-3 sm:mb-5 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-teal-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                    </div>
-                    <h5 class="card-title text-lg sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-3 leading-tight" id="useful-tools-title">Ferramentas</h5>
-                    <p class="card-text text-sm sm:text-base text-gray-600 mb-4 sm:mb-6 flex-grow leading-tight" id="useful-tools-description">
-                        Práticas para gerenciamento
-                    </p>
-                    <div id="open-useful-tools" class="mt-auto inline-flex items-center gap-1 sm:gap-2 text-teal-600 font-semibold group-hover:gap-2 transition-all duration-300 bg-teal-50 px-2 sm:px-4 py-2 rounded-lg group-hover:bg-teal-100 w-full justify-center text-sm sm:text-base">
-                        <span>Explorar</span>
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                        </svg>
-                    </div>
-                </div>
+            <a class="task tone-high" href="quiz.html" id="card-quiz">
+                <span class="task__icon">{{icon "brain"}}</span>
+                <span class="task__title" id="quiz-title">Quiz</span>
+                <span class="task__hint" id="quiz-description">Teste o que você sabe e entre no ranking</span>
             </a>
         </div>
-
-        <!-- Seção de Ferramentas -->
-        <div class="mb-8 mt-16 border-t pt-12 border-gray-200">
-            <h2 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-3 animate-slide-up">
-                Nossas Ferramentas
-            </h2>
-            <p class="text-center text-gray-600 mb-10 max-w-2xl mx-auto animate-slide-up" style="animation-delay: 0.1s;">
-                Acesse ferramentas criadas especialmente para facilitar sua rotina
-            </p>
-        </div>
-        
-        <div id="tools-showcase" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-12">
-            <!-- QR Code -->
-            <a id="tool-qr-code-generator" href="gerador-qr-code-juggluco-sibionics.html" class="premium-card flex flex-row items-center p-4 sm:p-6 rounded-2xl group animate-fade-in" style="animation-delay: 0.1s;">
-                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#06bf9d]/10 text-[#06bf9d] flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0 group-hover:scale-110 group-hover:bg-[#06bf9d] group-hover:text-white transition-all duration-300 shadow-sm">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
-                </div>
-                <div>
-                    <h3 class="text-base sm:text-xl font-bold text-gray-800 mb-1 group-hover:text-[#06bf9d] transition-colors">Gerador de QR Code Sibionics</h3>
-                    <p class="text-xs sm:text-sm text-gray-600">Gerar QR Code para sensor Sibionics no Juggluco</p>
-                </div>
-            </a>
-
-            <a id="tool-qr-code-generator" href="gerador-qr-code-juggluco-smart2.html" class="premium-card flex flex-row items-center p-4 sm:p-6 rounded-2xl group animate-fade-in" style="animation-delay: 0.1s;">
-                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#0e163b]/10 text-[#0e163b] flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0 group-hover:scale-110 group-hover:bg-[#0e163b] group-hover:text-white transition-all duration-300 shadow-sm">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
-                </div>
-                <div>
-                    <h3 class="text-base sm:text-xl font-bold text-gray-800 mb-1 group-hover:text-[#0e163b] transition-colors">Gerador de QR Code Smart 2</h3>
-                    <p class="text-xs sm:text-sm text-gray-600">Gerar QR Code para sensor Smart 2 no Juggluco</p>
-                </div>
-            </a>
-            
-            <!-- Testador NS -->
-            <a id="tool-nightscout-tester" href="testador-nightscout.html" class="premium-card flex flex-row items-center p-4 sm:p-6 rounded-2xl group animate-fade-in" style="animation-delay: 0.2s;">
-                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-                <div>
-                    <h3 class="text-base sm:text-xl font-bold text-gray-800 mb-1 group-hover:text-indigo-700 transition-colors">Testador Nightscout</h3>
-                    <p class="text-xs sm:text-sm text-gray-600">Verifique se seu Nightscout está online e funcional</p>
-                </div>
-            </a>
-            
-            <!-- Visualizador de NS -->
-            <a id="tool-nightscout-viewer" href="visualizador-glicemias-nightscout.html" class="premium-card flex flex-row items-center p-4 sm:p-6 rounded-2xl group animate-fade-in" style="animation-delay: 0.3s;">
-                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" stroke-width="1.5"></rect><path stroke-width="1.5" d="M8 20h8M12 16v4"></path><rect x="7" y="9" width="2" height="6" fill="currentColor"></rect><rect x="11" y="11" width="2" height="4" fill="currentColor"></rect><rect x="15" y="7" width="2" height="8" fill="currentColor"></rect></svg>
-                </div>
-                <div>
-                    <h3 class="text-base sm:text-xl font-bold text-gray-800 mb-1 group-hover:text-blue-700 transition-colors">Glicemias em Tabela</h3>
-                    <p class="text-xs sm:text-sm text-gray-600">Visualize as glicemias do Nightscout em uma tabela rápida</p>
-                </div>
-            </a>
-            
-            <!-- TnDScout -->
-            <a id="tool-tndscout" href="https://tndscout.vercel.app/" target="_blank" rel="noopener noreferrer" class="premium-card flex flex-row items-center p-4 sm:p-6 rounded-2xl group animate-fade-in" style="animation-delay: 0.4s;">
-                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0 group-hover:scale-110 group-hover:bg-teal-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:w-8 sm:h-8" aria-hidden="true" role="img">
-                        <defs>
-                            <linearGradient id="tndLogoDropGrad" x1="16" y1="4" x2="16" y2="25" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#ef4444" />
-                                <stop offset="100%" stop-color="#991b1b" />
-                            </linearGradient>
-                            <linearGradient id="tndLogoWingGrad" x1="4" y1="12" x2="28" y2="22" gradientUnits="userSpaceOnUse">
-                                <stop offset="0%" stop-color="#38bdf8" />
-                                <stop offset="50%" stop-color="#8b5cf6" />
-                                <stop offset="100%" stop-color="#ec4899" />
-                            </linearGradient>
-                        </defs>
-                        <path d="M12 14C9.5 12 5 11 3 13C2 14 2 16.5 4 17.5C6.5 18.5 9.5 19 12 20C10.5 18.5 9.5 17 9 15.5C10 15 11 14.5 12 14Z" fill="url(#tndLogoWingGrad)" opacity="0.85" />
-                        <path d="M20 14C22.5 12 27 11 29 13C30 14 30 16.5 28 17.5C25.5 18.5 22.5 19 20 20C21.5 18.5 22.5 17 23 15.5C22 15 21 14.5 20 14Z" fill="url(#tndLogoWingGrad)" opacity="0.85" />
-                        <path d="M11 18C8 17 5 17 4 19C3.5 20 4.5 21 6 21C8.5 21 10.5 21.5 11 22.5C10.5 21 10 19.5 11 18Z" fill="url(#tndLogoWingGrad)" opacity="0.6" />
-                        <path d="M21 18C24 17 27 17 28 19C28.5 20 27.5 21 26 21C23.5 21 21.5 21.5 21 22.5C21.5 21 22 19.5 21 18Z" fill="url(#tndLogoWingGrad)" opacity="0.6" />
-                        <path d="M16 4C16 4 9 13 9 18C9 21.866 12.134 25 16 25C19.866 25 23 21.866 23 18C23 13 16 4 16 4Z" fill="url(#tndLogoDropGrad)" />
-                        <path d="M14.5 15.5C14.5 15.5 13.5 17 13.5 18.5C13.5 19 13.8 19.3 14.2 19.3C14.6 19.3 15 19 15 18.5C15 17.5 15.5 16.8 15.5 16.8" stroke="white" stroke-width="0.8" stroke-linecap="round" opacity="0.5" />
-                    </svg>
-                </div>
-                <div class="flex-grow">
-                    <h3 class="text-base sm:text-xl font-bold text-gray-800 mb-1 group-hover:text-teal-700 transition-colors flex items-center gap-2">Painel TnDScout <svg class="w-4 h-4 text-gray-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></h3>
-                    <p class="text-xs sm:text-sm text-gray-600">Gráficos e relatórios do Nightscout avançados</p>
-                </div>
-            </a>
-
-            <!-- VitalDiary -->
-            <a id="tool-vitaldiary" href="https://vitaldiary.vercel.app/" target="_blank" rel="noopener noreferrer" class="premium-card flex flex-row items-center p-4 sm:p-6 rounded-2xl group animate-fade-in" style="animation-delay: 0.5s;">
-                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0 group-hover:scale-110 group-hover:bg-rose-600 group-hover:text-white transition-all duration-300 shadow-sm">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s4.332.477 5.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                </div>
-                <div class="flex-grow">
-                    <h3 class="text-base sm:text-xl font-bold text-gray-800 mb-1 group-hover:text-rose-700 transition-colors flex items-center gap-2">VitalDiary <svg class="w-4 h-4 text-gray-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></h3>
-                    <p class="text-xs sm:text-sm text-gray-600">Diário digital de glicemias, carboidratos e relatórios</p>
-                </div>
-            </a>
-
-            <!-- TndScout CloudFlare Edge -->
-            <a id="tool-tndscout-cloudflare-edge" href="https://tndnightscout.duckdns.org/" target="_blank" rel="noopener noreferrer" class="premium-card flex flex-row items-center p-4 sm:p-6 rounded-2xl group animate-fade-in" style="animation-delay: 0.6s;">
-                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mr-4 sm:mr-5 flex-shrink-0 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-white transition-all duration-300 shadow-sm">
-                    <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
-                </div>
-                <div class="flex-grow">
-                    <h3 class="text-base sm:text-xl font-bold text-gray-800 mb-1 group-hover:text-amber-700 transition-colors flex items-center gap-2">TndScout CloudFlare Edge <svg class="w-4 h-4 text-gray-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></h3>
-                    <p class="text-xs sm:text-sm text-gray-600">Crie um Nightscout com um clique tendo apenas uma conta na CloudFlare</p>
-                </div>
-            </a>
-        </div>
-    </main>
-
-    {{> social-media }}
-    {{> footer }}
-    
-    <script>
-        window.env = {
-            API_BASE_URL: "{{apiBaseUrl}}",
-            API_KEY: "{{apiKey}}",
-            MOST_RECENT_NOTIFICATION_ID: "{{mostRecentNotificationId}}",
-        };
-    </script>
-    <script src="./js/geral.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const startButton = document.querySelector("#start-now");
-            const resourceCards = document.querySelectorAll("#recursos > a");
-            const statsSection = document.querySelector(".bg-gradient-to-br");
-    
-            if (startButton) {
-                startButton.addEventListener("click", function (event) {
-                    event.preventDefault();
-
-                    const target = document.getElementById('recursos');
-                    if (target) {
-                        const offset = 30;
-                        const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
-                        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-                    }
-
-                    resourceCards.forEach((card, index) => {
-                        setTimeout(() => {
-                            card.style.animation = 'none';
-                            setTimeout(() => {
-                                card.style.animation = '';
-                                card.classList.add('ring-4', 'ring-diabetes-accent');
-                                setTimeout(() => {
-                                    card.classList.remove('ring-4', 'ring-diabetes-accent');
-                                }, 800);
-                            }, 10);
-                        }, index * 150);
-                    });
-                });
-            }
-
-            const observerOptions = {
-                threshold: 0.5,
-                rootMargin: '0px'
-            };
-
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        animateStats();
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, observerOptions);
-
-            if (statsSection) {
-                observer.observe(statsSection);
-            }
-
-            function animateStats() {
-                const statNumbers = statsSection.querySelectorAll('.text-5xl, .text-6xl');
-                
-                statNumbers.forEach((stat, index) => {
-                    const originalText = stat.textContent;
-                    const isPercentage = originalText.includes('%');
-                    const isTime = originalText.includes('/');
-                    const isNumber = originalText.includes('+');
-                    
-                    if (isPercentage) {
-                        animateNumber(stat, 0, 90, 1500, '%');
-                    } else if (isNumber) {
-                        animateNumber(stat, 0, 100, 1500, '+');
-                    }
-                });
-            }
-
-            function animateNumber(element, start, end, duration, suffix = '') {
-                const range = end - start;
-                const increment = range / (duration / 16);
-                let current = start;
-
-                const timer = setInterval(() => {
-                    current += increment;
-                    if (current >= end) {
-                        element.textContent = end + suffix;
-                        clearInterval(timer);
-                    } else {
-                        element.textContent = Math.floor(current) + suffix;
-                    }
-                }, 16);
-            }
-
-            let ticking = false;
-            window.addEventListener('scroll', () => {
-                if (!ticking) {
-                    window.requestAnimationFrame(() => {
-                        const heroSection = document.getElementById('hero-section');
-                        if (heroSection) {
-                            const scrolled = window.pageYOffset;
-                            const decorativeElements = heroSection.querySelectorAll('.absolute.rounded-full');
-                            
-                            decorativeElements.forEach((element, index) => {
-                                const speed = 0.5 + (index * 0.2);
-                                element.style.transform = `translateY(${scrolled * speed}px)`;
-                            });
-                        }
-                        ticking = false;
-                    });
-                    ticking = true;
-                }
-            });
-
-            resourceCards.forEach(card => {
-                card.addEventListener('click', function(e) {
-                    const ripple = document.createElement('span');
-                    const rect = card.getBoundingClientRect();
-                    const size = Math.max(rect.width, rect.height);
-                    const x = e.clientX - rect.left - size / 2;
-                    const y = e.clientY - rect.top - size / 2;
-                    
-                    ripple.style.width = ripple.style.height = size + 'px';
-                    ripple.style.left = x + 'px';
-                    ripple.style.top = y + 'px';
-                    ripple.classList.add('ripple-effect');
-                    
-                    card.appendChild(ripple);
-                    
-                    setTimeout(() => ripple.remove(), 600);
-                });
-            });
-        });
-    </script>
-    
-    <style>
-        /* Animação de ripple nos cards */
-        @keyframes ripple {
-            to {
-                transform: scale(4);
-                opacity: 0;
-            }
-        }
-        
-        .ripple-effect {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(37, 99, 235, 0.2);
-            transform: scale(0);
-            animation: ripple 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-            pointer-events: none;
-        }
-        
-        .premium-card {
-            background: #ffffff;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            z-index: 1;
-        }
-        
-        .premium-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 25px -5px rgba(0, 120, 215, 0.1), 0 10px 10px -5px rgba(0, 120, 215, 0.04);
-            border-color: rgba(0, 120, 215, 0.2);
-        }
-        
-        .badge-tech {
-            will-change: transform;
-            overflow: hidden;
-            position: relative;
-        }
-        
-        .badge-tech::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
-            transition: all 0.5s ease;
-        }
-        
-        .badge-tech:hover::before {
-            left: 100%;
-        }
-        
-        #start-now {
-            position: relative;
-            overflow: hidden;
-        }
-        
-        #start-now::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-            transition: all 0.6s ease;
-        }
-        
-        #start-now:hover::after {
-            left: 100%;
-        }
-        
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
-        }
-    </style>
-</body>
-</html>
+    </section>
+</div>
+{{/layout}}

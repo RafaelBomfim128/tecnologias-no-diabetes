@@ -1,3 +1,22 @@
-<footer id="footer">
-    <p id="footer-text">Copyright © 2025 Equipe Milton Leão. Todos os direitos reservados.</p>
+<footer class="site-footer" id="footer">
+    <div class="wrap site-footer__grid">
+        <div class="views" id="view-counter" aria-label="Acessos ao site">
+            <div><span class="views__num" id="daily-views">…</span><span class="views__label">hoje</span></div>
+            <div><span class="views__num" id="monthly-views">…</span><span class="views__label">este mês</span></div>
+            <div><span class="views__num" id="total-views">…</span><span class="views__label">no total</span></div>
+        </div>
+        <div>
+            <button type="button" class="act act-soft" data-share id="share-section">{{icon "share-2" "ico-sm"}}Compartilhar este site</button>
+        </div>
+        <p id="footer-text">Feito por voluntários da Equipe Milton Leão para ajudar famílias e pessoas com diabetes tipo 1.<br>Site desenvolvido por <strong>Rafael Assis</strong>, da Equipe Milton Leão. © {{year}}</p>
+    </div>
 </footer>
+<div class="bn-spacer" aria-hidden="true"></div>
+<script>
+    window.env = Object.assign(window.env || {}, {
+        API_BASE_URL: "{{apiBaseUrl}}",
+        API_KEY: "{{apiKey}}",
+        MOST_RECENT_NOTIFICATION_ID: "{{mostRecentNotificationId}}"
+    });
+</script>
+<script src="./js/app.js" defer></script>

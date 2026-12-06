@@ -1,8 +1,12 @@
 {
-    "hero_div": ".hero",
+    "hero_div": "[id^=hero-section]",
     "title_h1": "h1",
-    "desc_p": ".hero > .container-custom:eq(0) p",
-    "all_cards_div": ".card",
+    "desc_p": ".hero-cat__text",
+    "category_tiles_a": ".cat-tile",
+    "start_point_a": "#open-start-point",
+    "all_tutorials_a": "#open-all-tutorials",
+    "all_cards_div": ".tut",
+    "card_title_h3": ".tut__title",
     "button_access_btn": "[data-cy=access]",
     "button_copy_link_btn": "[data-cy=copy]"
 }

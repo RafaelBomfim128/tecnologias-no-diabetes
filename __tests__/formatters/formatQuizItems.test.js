@@ -46,6 +46,7 @@ describe('formatQuizItems', () => {
             corrects: ["A"],
             difficulty: "Easy",
             category: "Diabetes (medical condition)",
+            quiz: "diabetes",
             id: "5da36c78-71cc-4396-a49d-2c9389e0a714"
         }])
     })
@@ -95,6 +96,7 @@ describe('formatQuizItems', () => {
             corrects: ["A", "B", "C", "D"],
             difficulty: "Easy",
             category: "Diabetes (medical condition)",
+            quiz: "diabetes",
             id: "5da36c78-71cc-4396-a49d-2c9389e0a714"
         }])
     })
@@ -134,6 +136,7 @@ describe('formatQuizItems', () => {
             corrects: ["B"],
             difficulty: "Easy",
             category: "Diabetes (medical condition)",
+            quiz: "diabetes",
             id: "5da36c78-71cc-4396-a49d-2c9389e0a714"
         }])
     })
@@ -212,5 +215,17 @@ describe('formatQuizItems', () => {
 
         const result = formatQuizItems(input)
         expect(result).toStrictEqual([])
+    })
+
+    it('separa as perguntas de tecnologia pelo nome da categoria', () => {
+        const row = (category) => ["P", "A1", "A2", "", "", "A", "Expl", "Fácil", category, "id-" + category]
+        const result = formatQuizItems([
+            row("Diabetes (condição médica)"),
+            row("Tecnologias utilizadas no diabetes"),
+            row("Tecnologias utilizada no Diabetes"),
+            row("")
+        ])
+        expect(result.map(q => q.quiz)).toEqual(["diabetes", "tecnologias", "tecnologias", "diabetes"])
+        expect(formatQuizItems.quizFor("TECNOLOGIA")).toBe("tecnologias")
     })
 })

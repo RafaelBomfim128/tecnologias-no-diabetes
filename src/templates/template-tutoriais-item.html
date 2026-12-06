@@ -1,246 +1,120 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="smooth-scroll">
+{{#> layout title=category.title description=category.description nav="tutoriais"}}
+<section class="hero-cat dots theme-{{category.theme}}" style="--cat: {{category.color}}" id="hero-section-tutorials-item">
+    {{> hero-art src=category.image}}
+    <div class="hero-cat__in">
+        <a class="hero-cat__back" href="tutoriais.html">{{icon "chevron-left" "ico-sm"}}Tutoriais</a>
+        <h1 class="hero-cat__title" id="tutorials-item-title">{{category.title}}</h1>
+        {{#if category.description}}<p class="hero-cat__text" id="tutorials-item-description">{{category.description}}</p>{{/if}}
+        <p class="hero-cat__count">{{plural count "tutorial" "tutoriais"}}</p>
+        <form class="field" role="search" action="javascript:void(0)" data-filter-form>
+            <label class="sr-only" for="search-bar">Buscar nesta página</label>
+            {{icon "search"}}
+            <input type="search" id="search-bar" placeholder="Buscar nesta página" autocomplete="off" enterkeyhint="search" data-filter-input>
+        </form>
+    </div>
+</section>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{this.title}} - Tutoriais - Tecnologias no Diabetes</title>
-    <link rel="icon" type="image/png" href="./img/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg" />
-    <link rel="shortcut ícon" href="./img/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Tecnologias no Diabetes" />
-    <link rel="manifest" href="./img/site.webmanifest" />
-    <link rel="stylesheet" href="./css/tailwind.css">
-    <link rel="stylesheet" href="./css/geral.css">
-    <link rel="stylesheet" href="./css/testador-nightscout-banner.css">
-    <script id="theme-init-script">
-        (function () {
-            try {
-                if (localStorage.getItem('theme') === 'night') {
-                    document.documentElement.classList.add('night');
-                }
-            } catch (e) {}
-        })();
-    </script>
-</head>
+<div class="wrap" data-filter-scope>
+    {{#each groups}}
+    <div style="margin-top:{{#if @first}}1rem{{else}}0.5rem{{/if}}">
+        {{> wa-card href=link external=true title=title desc="Grupo no WhatsApp para tirar dúvidas com outras famílias" action="Entrar"}}
+    </div>
+    {{/each}}
 
-<body class="bg-gray-50" id="body-tutorials-item">
-    {{> view-counter }}
-    {{> menu }}
-    
-    <main class="min-h-screen" id="main-container-tutorials-item">
-        <!-- Breadcrumb -->
-        <div class="bg-white border-b">
-            <div class="container-custom py-3">
-                <nav class="flex items-center text-sm text-gray-600" aria-label="Breadcrumb">
-                    <a href="index.html" class="hover:text-diabetes-primary transition-colors">
-                        <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                        </svg>
-                        Início
-                    </a>
-                    <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                    </svg>
-                    <a href="tutoriais.html" class="hover:text-diabetes-primary transition-colors">Tutoriais</a>
-                    <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                    </svg>
-                    <span class="text-diabetes-primary font-medium">{{this.title}}</span>
-                </nav>
-            </div>
+    {{#if apps.length}}
+    <section class="sec" aria-labelledby="apps-title" id="apps">
+        <div class="sec__head">
+            <h2 class="sec__title" id="apps-title">Apps para baixar</h2>
+            <a class="sec__link" href="downloads.html">Ver todos</a>
         </div>
+        <ul class="rows">
+            {{#each apps}}{{> app-row}}{{/each}}
+        </ul>
+    </section>
+    {{/if}}
 
-        {{> notificacoes }}
-
-        <!-- Hero Section -->
-        <div class="hero {{heroGradient}} mb-12 relative overflow-hidden rounded-3xl shadow-2xl mx-4 md:mx-auto md:max-w-7xl animate-fade-in" id="hero-section-tutorials-item">
-            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"></div>
-            
-            <div class="container-custom relative z-10 md:py-20 text-center max-w-5xl mx-auto pl-0 pr-0">
-                <div class="w-14 h-14 mx-auto mb-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center {{heroTextColor}} shadow-lg animate-bounce">
-                    <img src="{{image}}" alt="" class="w-10 h-10 object-contain" />
-                </div>
-                
-                <h1 id="tutorials-item-title" class="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight {{heroTextColor}} animate-slide-up">
-                    {{this.title}}
-                </h1>
-                
-                <p id="tutorials-item-description" class="text-sm md:text-xl mb-8 {{heroTextColor}} max-w-2xl mx-auto leading-relaxed animate-slide-up" style="animation-delay: 0.1s;">
-                    {{this.desc}}
-                </p>
-            </div>
+    {{#if tools.length}}
+    <section class="sec" aria-labelledby="tools-title" id="ferramentas">
+        <div class="sec__head">
+            <h2 class="sec__title" id="tools-title">Ferramentas</h2>
         </div>
+        <ul class="rows">
+            {{#each tools}}{{> tool-row}}{{/each}}
+        </ul>
+    </section>
+    {{/if}}
 
-        <!-- Search Section -->
-        <div class="container-custom mb-6 mt-4">
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6 animate-slide-up" id="content-tutorials">
-                {{> search-bar }}
-            </div>
+    {{#if faqs.length}}
+    <section class="sec" aria-labelledby="faq-title" id="duvidas">
+        <div class="sec__head">
+            <h2 class="sec__title" id="faq-title">Dúvidas frequentes</h2>
+            <a class="sec__link" href="faq.html">Ver todas</a>
         </div>
+        <ul class="rows">
+            {{#each faqs}}
+            <li>
+                <a class="row tone-high" href="{{url}}">
+                    <span class="row__icon">{{icon "circle-help"}}</span>
+                    <span class="row__text"><span class="row__title">{{question}}</span></span>
+                    {{icon "chevron-right" "row__end"}}
+                </a>
+            </li>
+            {{/each}}
+        </ul>
+    </section>
+    {{/if}}
 
-        {{#if (eq title "Nightscout")}}
-        <!-- Banner Testador Nightscout -->
-        <div class="container-custom mb-8">
-            <div class="nightscout-tool-banner animate-slide-up" style="animation-delay: 0.1s;">
-                <div class="nightscout-tool-inner">
-                    <img src="./img/icons/icon-nightscout.png" style="width:50px;height:60px;vertical-align:middle;" alt="Nightscout" class="nightscout-tool-icon">
-                    <div>
-                        <span class="nightscout-tool-new">Nova ferramenta!</span>
-                        <h4 class="nightscout-tool-title">Testador de Nightscout</h4>
-                        <p class="nightscout-tool-desc">Diagnostique problemas do seu Nightscout em segundos. Verifique URL, API Secret, dados recentes e espaço do banco de dados com facilidade.</p>
-                        <a href="testador-nightscout.html" class="nightscout-tool-btn">Testar agora</a>
-                    </div>
-                </div>
-            </div>
+    {{#if hasExtras}}
+    <div class="sec__head" style="margin-top:2rem" id="tutoriais">
+        <h2 class="sec__title">Tutoriais</h2>
+    </div>
+    {{/if}}
+
+    {{#if typeFilters.length}}
+    <div class="chips" role="group" aria-label="Mostrar" style="margin-top:{{#if hasExtras}}0{{else}}1rem{{/if}}">
+        <button type="button" class="chip" aria-pressed="true" data-filter="all">Todos <span class="chip__n">{{count}}</span></button>
+        {{#each typeFilters}}
+        <button type="button" class="chip" aria-pressed="false" data-filter="{{id}}">{{label}} <span class="chip__n">{{count}}</span></button>
+        {{/each}}
+    </div>
+    {{/if}}
+
+    {{#each sections}}
+    <section class="{{#if title}}sec{{/if}}" style="{{#unless title}}margin-top:1rem;{{/unless}}" data-filter-section{{#if title}} aria-labelledby="sec-{{@index}}"{{/if}}>
+        {{#if title}}
+        <div class="sec__head">
+            <h2 class="sec__title" id="sec-{{@index}}">{{title}}</h2>
+            <a class="sec__link" href="{{url}}">Abrir</a>
         </div>
         {{/if}}
-
-        <!-- Tutoriais Grid -->
-        <div class="container-custom pb-12" id="section-tutorials-item">
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 animate-scale-in" id="tutorials-item-list">
-                    {{#each links}}
-                    <article class="card premium-card group tutorials-item-list-item links rounded-2xl flex flex-col justify-between" data-title="{{this.title}}">
-                        <div class="card-body flex flex-col h-full justify-between p-4 sm:p-6 text-center">
-                            <!-- Header Section -->
-                            <div class="flex-grow flex flex-col justify-center mb-4 sm:mb-6">
-                                <div class="flex flex-col items-center gap-3.5">
-                                    <!-- Ícone -->
-                                    <div class="w-12 h-12 sm:w-14 sm:h-14 {{../iconBg}} rounded-xl flex items-center justify-center flex-shrink-0 shadow-md group-hover:scale-115 group-hover:rotate-3 transition-all duration-300">
-                                        <svg class="w-6 h-6 sm:w-7 sm:h-7 {{../iconTextColor}}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                                        </svg>
-                                    </div>
-
-                                    <!-- Título -->
-                                    <h3 class="text-base sm:text-lg text-gray-800 leading-snug whitespace-normal break-words tutorials-item-link-title">
-                                        {{this.title}}
-                                    </h3>
-                                </div>
-                            </div>
-                            
-                            <!-- Botões e Link Curto -->
-                            <div class="mt-auto">
-                                <!-- Botões -->
-                                <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3 buttons" id="tutorials-item-buttons-{{@index}}">
-                                    <button 
-                                        data-cy="access" 
-                                        id="btn-access-{{@index}}" 
-                                        onclick="window.open('{{this.fullUrl}}', '_blank')"
-                                        class="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 {{../buttonTextColor}} {{../buttonBg}} rounded-xl py-2.5 px-3 sm:py-3 sm:px-4 text-sm sm:text-base font-bold transition-all shadow-sm hover:shadow-md active:scale-95 group/btn"
-                                        aria-label="Acessar {{this.title}}"
-                                    >
-                                        <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                                        </svg>
-                                        <span>Acessar</span>
-                                    </button>
-                                    <button 
-                                        data-cy="copy" 
-                                        id="btn-copy-{{@index}}" 
-                                        onclick="copyLink('{{this.newLink}}', this)"
-                                        class="flex-1 flex items-center justify-center gap-1.5 sm:gap-2 text-gray-700 border border-gray-300 bg-gray-100 hover:bg-gray-200 rounded-xl py-2.5 px-3 sm:py-3 sm:px-4 text-sm sm:text-base font-bold transition-all active:scale-95 group/btn"
-                                        aria-label="Copiar link de {{this.title}}"
-                                    >
-                                        <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0 group-hover/btn:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                                        </svg>
-                                        <span class="copy-text">Copiar Link</span>
-                                    </button>
-                                </div>
-
-                                {{#if this.description}}
-                                <button
-                                    type="button"
-                                    data-cy="description"
-                                    id="btn-info-{{@index}}"
-                                    class="description-trigger mt-2 mb-0 w-full flex items-center justify-center gap-1 bg-transparent hover:bg-diabetes-primary/10 text-diabetes-primary rounded-lg py-1 px-2 text-xs sm:text-sm font-semibold transition-colors"
-                                    data-title="{{this.title}}"
-                                    data-description="{{this.description}}"
-                                    aria-label="O que é {{this.title}}?"
-                                >
-                                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    <span class="underline decoration-dotted underline-offset-2">O que é isso?</span>
-                                </button>
-                                {{/if}}
-                                
-                                <!-- Link Curto -->
-                                <!-- <div class="mt-3.5 pt-3.5 border-t border-gray-100">
-                                    <p class="text-xs sm:text-sm text-gray-500 break-all leading-normal">
-                                        <span class="font-medium text-gray-700">Link curto:</span> {{this.newLink}}
-                                    </p>
-                                </div> -->
-                            </div>
-                        </div>
-                    </article>
-                    {{/each}}
+        <div class="grid-2 theme-{{#if theme}}{{theme}}{{else}}{{@root.category.theme}}{{/if}}" style="--cat: {{#if color}}{{color}}{{else}}{{@root.category.color}}{{/if}}" data-filter-list{{#if @first}} id="tutorials-item-list"{{/if}}>
+            {{#each links}}
+            <article class="tut tutorials-item-list-item" id="{{shortPath}}"
+                data-filters="{{kind.filter}}" data-search="{{search}}"
+                data-title="{{title}}" data-desc="{{description}}" data-link="{{newLink}}" data-url="{{fullUrl}}"
+                data-action="{{kind.action}}" data-kind="{{kind.label}}">
+                <a class="tut__media" href="{{fullUrl}}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                    {{icon kind.icon "ico-xl"}}
+                    {{#if kind.thumb}}<img src="{{kind.thumb}}" alt="" loading="lazy" width="320" height="180" onerror="this.remove()">{{/if}}
+                    <span class="tut__kind">{{icon kind.icon}}{{kind.label}}</span>
+                </a>
+                <div class="tut__body">
+                    <h3 class="tut__title tutorials-item-link-title">{{title}}</h3>
+                    {{#if description}}<span><button type="button" class="link-btn" data-open-item data-cy="description">Saiba mais</button></span>{{/if}}
+                    <div class="card-actions">
+                        <a class="act act-primary" href="{{fullUrl}}" target="_blank" rel="noopener" data-cy="access">{{icon kind.icon "ico-sm"}}{{kind.action}}</a>
+                        <button type="button" class="act act-ghost act-square" data-open-item data-cy="copy" aria-label="Copiar ou compartilhar o link de {{title}}">{{icon "ellipsis"}}</button>
+                    </div>
                 </div>
-            </div>
+            </article>
+            {{/each}}
         </div>
-    </main>
+    </section>
+    {{/each}}
 
-    <!-- Description Modal -->
-    <div id="description-modal" class="modal fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 z-50" style="display: none;">
-        <div class="modal-content bg-white rounded-3xl shadow-2xl max-w-md w-full animate-scale-in border border-gray-100" id="description-modal-content">
-            <div class="p-6 md:p-8">
-                <div class="flex items-start justify-between gap-4 mb-4">
-                    <h3 id="description-modal-title" class="text-xl font-black text-gray-800 leading-tight"></h3>
-                    <button id="close-description-modal" type="button" class="bg-transparent hover:bg-gray-100 text-gray-400 hover:text-gray-600 rounded-lg p-1 transition-colors flex-shrink-0" aria-label="Fechar">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
-                </div>
-                <p id="description-modal-text" class="text-gray-600 text-base leading-relaxed whitespace-pre-line"></p>
-            </div>
-        </div>
+    <div class="empty" id="no-results" hidden>
+        <strong>Nenhum tutorial encontrado</strong>
+        Tente outra palavra ou <a href="#" data-open-search>busque no site todo</a>.
     </div>
-
-    {{> social-media }}
-    {{> footer }}
-    <script>
-        window.env = {
-            API_BASE_URL: "{{apiBaseUrl}}",
-            API_KEY: "{{apiKey}}",
-            MOST_RECENT_NOTIFICATION_ID: "{{mostRecentNotificationId}}",
-        };
-    </script>
-    <script src="./js/geral.js"></script>
-    <script src="./js/barra-pesquisa.js"></script>
-    
-    <style>
-        .premium-card {
-            background: #ffffff;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            z-index: 1;
-            align-items: stretch !important; /* Force internal containers to fill full card width */
-        }
-        
-        .premium-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 25px -5px rgba(13, 148, 136, 0.1), 0 10px 10px -5px rgba(13, 148, 136, 0.04);
-            border-color: rgba(13, 148, 136, 0.2);
-        }
-
-        .premium-card .buttons span {
-            max-width: none !important;
-            margin-right: 0 !important;
-        }
-
-        /* A classe legada ".links span" (de geral.css) tentava encolher/truncar o texto
-           de spans dentro do card, o que deixava o texto do botão "O que é isso?" com
-           largura 0 (invisível). Aqui neutralizamos isso apenas para esse botão. */
-        .premium-card .description-trigger span {
-            max-width: none !important;
-            margin-right: 0 !important;
-            flex-grow: 0 !important;
-            white-space: nowrap;
-        }
-    </style>
-</body>
-</html>
+</div>
+{{/layout}}

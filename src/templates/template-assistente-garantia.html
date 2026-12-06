@@ -1,0 +1,134 @@
+{{#> layout title="Pedir troca em garantia" description="Monte a mensagem para o SAC do seu sensor com os dados da caixa e envie pelo WhatsApp, por e-mail ou use na ligação." nav="ferramentas"}}
+<section class="hero-cat dots theme-light" style="--cat: #1463D6" id="hero-section">
+    {{> hero-art-icon name="shield-check"}}
+    <div class="hero-cat__in">
+        <a class="hero-cat__back" href="ferramentas.html">{{icon "chevron-left" "ico-sm"}}Ferramentas</a>
+        <h1 class="hero-cat__title">Pedir troca em garantia</h1>
+        <p class="hero-cat__text">O sensor falhou antes do prazo? Preencha o que está na caixa e o site monta a mensagem para o SAC do fabricante.</p>
+        <p class="hero-cat__count">Nada sai do seu celular até você enviar</p>
+    </div>
+</section>
+
+<div class="wrap tool-page" data-warranty>
+    <form class="steps warranty-form" data-warranty-form novalidate>
+        <section class="step" aria-labelledby="w-step-1">
+            <div class="step__head"><span class="step__num" aria-hidden="true">1</span><h2 class="step__title" id="w-step-1">Qual é o sensor?</h2></div>
+            <div class="sensor-pick" role="radiogroup" aria-labelledby="w-step-1">
+                {{#each support}}
+                <label class="sensor-opt">
+                    <input type="radio" name="sensor" value="{{sensor}}">
+                    <span class="sensor-opt__card">
+                        <span class="sensor-opt__logo" style="--logo-bg: {{meta.color}}">{{#if meta.image}}<img src="{{meta.image}}" alt="" width="40" height="40" loading="lazy">{{else}}{{icon "smartphone"}}{{/if}}</span>
+                        <span class="sensor-opt__name">{{meta.title}}</span>
+                    </span>
+                </label>
+                {{/each}}
+            </div>
+            <p class="form-error" data-error="sensor" hidden>{{icon "circle-alert" "ico-sm"}}<span>Escolha o sensor.</span></p>
+        </section>
+
+        <section class="step" aria-labelledby="w-step-2">
+            <div class="step__head"><span class="step__num" aria-hidden="true">2</span><h2 class="step__title" id="w-step-2">O que aconteceu?</h2></div>
+            <div class="radio-list" role="radiogroup" aria-labelledby="w-step-2">
+                {{#each problems}}
+                <label class="check-row check-row--radio">
+                    <input type="radio" name="problem" value="{{id}}">
+                    <span class="check-row__box" aria-hidden="true">{{icon "check" "ico-sm"}}</span>
+                    <span class="check-row__text">{{label}}</span>
+                </label>
+                {{/each}}
+            </div>
+            <div class="form-row" data-show-for="erro" hidden>
+                <label class="form-label" for="errorText">Mensagem que apareceu</label>
+                <div class="input-wrap">{{icon "triangle-alert"}}<input class="input" type="text" id="errorText" name="errorText" autocomplete="off" placeholder="Copie como está na tela"></div>
+            </div>
+            <div class="form-row">
+                <label class="form-label" for="details">Conte com suas palavras<span class="form-label__hint">(opcional)</span></label>
+                <textarea class="input input--area" id="details" name="details" rows="3" placeholder="Ex.: no 4º dia perdeu o sinal e não voltou mais"></textarea>
+            </div>
+            <div class="note-card tone-high">
+                {{icon "info"}}
+                <p>Se o Juggluco ou outro app lia o sensor no lugar do app oficial, o fabricante pode não aceitar a troca.</p>
+            </div>
+        </section>
+
+        <section class="step" aria-labelledby="w-step-3">
+            <div class="step__head"><span class="step__num" aria-hidden="true">3</span><h2 class="step__title" id="w-step-3">Dados do sensor</h2></div>
+            <p class="tool-hint warranty-hint">Lote (<b>LOT</b>), número de série (<b>SN</b>) e validade (ampulheta) ficam na caixa e no aplicador. Preencha o que tiver.</p>
+            <div class="form-grid">
+                <div class="form-row">
+                    <label class="form-label" for="lot">Lote (LOT)</label>
+                    <input class="input input--plain" type="text" id="lot" name="lot" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                </div>
+                <div class="form-row">
+                    <label class="form-label" for="serial">Número de série (SN)</label>
+                    <input class="input input--plain" type="text" id="serial" name="serial" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                </div>
+                <div class="form-row">
+                    <label class="form-label" for="expiry">Validade</label>
+                    <input class="input input--plain" type="date" id="expiry" name="expiry">
+                </div>
+                <div class="form-row">
+                    <label class="form-label" for="appliedOn">Dia em que foi aplicado</label>
+                    <input class="input input--plain" type="date" id="appliedOn" name="appliedOn">
+                </div>
+                <div class="form-row">
+                    <label class="form-label" for="problemAt">Quando o problema começou</label>
+                    <input class="input input--plain" type="datetime-local" id="problemAt" name="problemAt">
+                </div>
+                <div class="form-row">
+                    <label class="form-label" for="store">Onde comprou</label>
+                    <input class="input input--plain" type="text" id="store" name="store" autocomplete="off" placeholder="Farmácia, site ou loja">
+                </div>
+            </div>
+            <div class="form-row">
+                <label class="form-label" for="patient">Nome de quem usa o sensor<span class="form-label__hint">(opcional)</span></label>
+                <input class="input input--plain" type="text" id="patient" name="patient" autocomplete="off">
+                <p class="form-help">Muitos SACs pedem o nome do cadastro. Se preferir, informe só no atendimento.</p>
+            </div>
+        </section>
+
+        <section class="step" aria-labelledby="w-step-4">
+            <div class="step__head"><span class="step__num" aria-hidden="true">4</span><h2 class="step__title" id="w-step-4">Separe antes de chamar</h2></div>
+            <p class="tool-hint warranty-hint">Marque o que você já tem. A mensagem avisa que você pode enviar.</p>
+            <div class="radio-list">
+                {{#each evidence}}
+                <label class="check-row">
+                    <input type="checkbox" name="evidence" value="{{id}}">
+                    <span class="check-row__box" aria-hidden="true">{{icon "check" "ico-sm"}}</span>
+                    <span class="check-row__text">{{label}}</span>
+                </label>
+                {{/each}}
+            </div>
+            <p class="form-help">Guarde o sensor até o fim do atendimento: o fabricante pode pedir.</p>
+        </section>
+
+        <button type="submit" class="act act-primary act-block act-lg">{{icon "message-circle" "ico-sm"}}<span>Montar a mensagem</span></button>
+    </form>
+
+    <section class="step warranty-result" id="mensagem" data-warranty-result hidden aria-labelledby="result-title">
+        <div class="step__head"><span class="step__num" aria-hidden="true">5</span><h2 class="step__title" id="result-title">Sua mensagem</h2></div>
+        <p class="tool-hint warranty-hint" data-result-intro></p>
+        <label class="sr-only" for="message">Mensagem para o SAC</label>
+        <textarea class="input input--area warranty-message" id="message" rows="12"></textarea>
+        <p class="form-help">Pode mudar o texto antes de enviar.</p>
+
+        <div class="warranty-actions" data-actions></div>
+        <p class="warranty-hours" data-hours hidden>{{icon "calendar" "ico-sm"}}<span></span></p>
+
+        <div class="note-card tone-brand" data-photo-note hidden>
+            {{icon "camera"}}
+            <p>O WhatsApp abre com o texto pronto. As fotos e a nota fiscal você anexa depois, na própria conversa (clipe ou câmera).</p>
+        </div>
+
+        <button type="button" class="link-btn" data-clear>Apagar tudo e começar de novo</button>
+    </section>
+</div>
+
+<script type="application/json" id="support-data">{{json contacts}}</script>
+
+{{#*inline "pageScripts"}}
+<script src="./js/warranty-message.js" defer></script>
+<script src="./js/warranty-tool.js" defer></script>
+{{/inline}}
+{{/layout}}

@@ -1,134 +1,53 @@
 {
-    "tutorials": [
-        {
-            "category": "Ponto de partida",
-            "description": "Comece aqui: guias para iniciantes",
-            "image": "img/icons/icon-ponto-partida.png"
-        },
-        {
-            "category": "xDrip",
-            "description": "Guias e recursos sobre xDrip",
-            "image": "img/icons/icon-xdrip.png"
-        },
-        {
-            "category": "Android APS",
-            "description": "Guia do Android APS para gestão de glicemia",
-            "image": "img/icons/icon-android-aps.png"
-        },
-        {
-            "category": "Sensores",
-            "description": "Uso de sensores de monitoramento contínuo",
-            "image": "img/icons/icon-sensores.png"
-        },
-        {
-            "category": "Juggluco",
-            "description": "Tutoriais para Juggluco tradicional e JugglucoNG",
-            "image": "img/icons/icon-jugglucong.png"
-        },
-        {
-            "category": "Juggluco (tradicional)",
-            "description": "Tutoriais sobre o aplicativo Juggluco tradicional",
-            "image": "img/icons/icon-juggluco.png"
-        },
-        {
-            "category": "JugglucoNG",
-            "description": "Tutoriais sobre o aplicativo JugglucoNG",
-            "image": "img/icons/icon-jugglucong.png"
-        },
-        {
-            "category": "Libre",
-            "description": "Tutoriais sobre Freestyle Libre 1 e 2",
-            "image": "img/icons/icon-libre.png"
-        },
-        {
-            "category": "Smart",
-            "description": "Tutoriais sobre Smart",
-            "image": "img/icons/icon-smart.png"
-        },
-        {
-            "category": "Sibionics",
-            "description": "Tutoriais sobre Sibionics",
-            "image": "img/icons/icon-sibionics.png"
-        },
-        {
-            "category": "Accu-Chek SmartGuide",
-            "description": "Tutoriais sobre Accu-Chek SmartGuide",
-            "image": "img/icons/icon-accu-chek-smartguide.png"
-        },
-        {
-            "category": "Anytime (Yuwell)",
-            "description": "Tutoriais sobre Anytime (Yuwell)",
-            "image": "img/icons/icon-anytime-5pro.png"
-        },
-        {
-            "category": "Nightscout",
-            "description": "Monitoramento remoto e compartilhamento de dados",
-            "image": "img/icons/icon-nightscout.png"
-        },
-        {
-            "category": "iOS",
-            "description": "Tutoriais iOS para gestão do diabetes",
-            "image": "img/icons/icon-ios.png"
-        },
-        {
-            "category": "Relógios",
-            "description": "Smartwatches para monitoramento da glicemia",
-            "image": "img/icons/icon-relogios.png"
-        },
-        {
-            "category": "Bombas",
-            "description": "Bombas de insulina integradas ao sistema",
-            "image": "img/icons/icon-bombas.png"
-        },
-        {
-            "category": "Dicas e truques",
-            "description": "Dicas e truques para facilitar o uso das tecnologias no diabetes",
-            "image": "img/icons/icon-dicas-truques.png"
-        },
-        {
-            "category": "Outros",
-            "description": "Tutoriais diversos úteis no dia a dia",
-            "image": "img/icons/icon-tutorial-default.png"
-        },
-        {
-            "category": "Ver Todos os Tutoriais",
-            "description": "Lista completa de tutoriais por categoria"
-        }
-    ],
     "usefulContents": [
         {
             "category": "Cartões de Identificação",
             "description": "Cartões de identificação para facilitar a identificação de pessoas com diabetes",
-            "image": "img/icons/icon-cartoes-identificacao.png"
+            "image": "img/cat/cartoes-identificacao.webp",
+            "color": "#0E7490",
+            "theme": "light"
         },
         {
             "category": "Conscientização nas Escolas (para pais)",
             "description": "Material para conscientização de professores e funcionários da escola sobre diabetes",
-            "image": "img/icons/icon-conscientizacao-escolas.png"
+            "image": "img/cat/conscientizacao-escolas.webp",
+            "color": "#6D28D9",
+            "theme": "light"
         },
         {
             "category": "Diversos",
             "description": "Conteúdos diversos que podem te ajudar no dia a dia com o diabetes",
-            "image": "img/icons/icon-diversos.png"
+            "image": "img/cat/diversos.webp",
+            "color": "#475569",
+            "theme": "light"
         },
         {
             "category": "Educação em Diabetes",
             "description": "Materiais educativos sobre diabetes",
-            "image": "img/icons/icon-educacao-diabetes.png"
+            "image": "img/cat/educacao-diabetes.webp",
+            "color": "#0D7A5C",
+            "theme": "light"
         },
         {
             "category": "Viagem de Avião",
             "description": "Dicas para viajar de avião com diabetes",
-            "image": "img/icons/icon-viagem-aviao.png"
+            "image": "img/cat/viagem-aviao.webp",
+            "color": "#1463D6",
+            "theme": "light"
         },
         {
             "category": "Área Kids no Diabetes",
             "description": "Conteúdos voltados para crianças e adolescentes com diabetes",
-            "image": "img/icons/icon-area-kids-diabetes.png"
+            "image": "img/cat/area-kids-diabetes.webp",
+            "color": "#BE185D",
+            "theme": "light"
         },
         {
             "category": "Ver tudo",
-            "description": "Todos os conteúdos úteis disponíveis no site"
+            "description": "Todos os conteúdos úteis disponíveis no site",
+            "image": "img/cat/educacao-diabetes.webp",
+            "color": "#0E7490",
+            "theme": "light"
         }
     ]
 }

@@ -1,9 +1,11 @@
 {
-    "hero_div": ".hero",
+    "hero_div": "#hero-section",
     "title_h1": "h1",
-    "desc_p": ".hero > .container-custom:eq(0) p",
-    "links_card_div": "#downloads-grid .card-body:not(.coming-soon)",
+    "desc_p": ".hero-cat__text",
+    "links_card_div": "#downloads-grid > article",
+    "card_title_h2": ".dl__title",
     "button_download_btn": "[data-cy=download]",
     "button_copy_link_btn": "[data-cy=copy]",
-    "short_link_p": "[data-cy=short-link]"
+    "filter_chip_btn": ".chip[data-filter]",
+    "no_results_div": "#no-results"
 }

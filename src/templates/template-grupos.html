@@ -1,0 +1,52 @@
+{{#> layout title="Grupos do WhatsApp" description="Links para os grupos de WhatsApp da comunidade, separados por sensor e aplicativo." nav="mais"}}
+<section class="hero-cat dots theme-light" style="--cat: #0E7A6D" id="hero-section-groups">
+    {{> hero-art-icon name="message-circle"}}
+    <div class="hero-cat__in">
+        <a class="hero-cat__back" href="index.html">{{icon "chevron-left" "ico-sm"}}Início</a>
+        <h1 class="hero-cat__title">Grupos do WhatsApp</h1>
+        <p class="hero-cat__text">Tire dúvidas com outras famílias e com os voluntários da comunidade.</p>
+        <p class="hero-cat__count">{{plural count "grupo" "grupos"}}</p>
+    </div>
+</section>
+
+<div class="wrap">
+    {{#if sections.length}}
+    <div class="note-card tone-range" style="margin-top:1rem">
+        {{icon "info"}}
+        <p>Antes de participar, leia as regras fixadas no grupo. Quando um grupo lota, o link daqui já passa a levar para o grupo novo.</p>
+    </div>
+
+    {{#each sections}}
+    <section class="sec" aria-labelledby="groups-{{@index}}">
+        <div class="sec__head">
+            <h2 class="sec__title" id="groups-{{@index}}">{{title}}</h2>
+        </div>
+        {{#if description}}<p class="sec__desc">{{description}}</p>{{/if}}
+        <ul class="rows">
+            {{#each groups}}
+            <li>
+                <div class="row group-row" id="{{shortPath}}" data-title="{{title}}" data-desc="{{description}}" data-link="{{newLink}}" data-url="{{link}}" data-action="Entrar no grupo" data-kind="Grupo do WhatsApp" data-icon="message-circle">
+                    {{#if meta}}
+                    <span class="row__icon row__icon--logo theme-{{meta.theme}}" style="--logo-bg: {{meta.color}}"><img src="{{meta.image}}" alt="" loading="lazy" width="34" height="34"></span>
+                    {{else}}
+                    <span class="row__icon row__icon--wa">{{icon "message-circle"}}</span>
+                    {{/if}}
+                    <button type="button" class="row__text row__text-btn" data-open-item aria-label="Detalhes do grupo {{title}}">
+                        <span class="row__title">{{title}}</span>
+                        <span class="row__desc">{{#if description}}{{description}}{{else}}{{#if meta}}Para quem usa {{meta.title}}{{else}}Grupo da comunidade{{/if}}{{/if}}</span>
+                    </button>
+                    <a class="act act-wa act-sm" href="{{link}}" target="_blank" rel="noopener">Entrar</a>
+                </div>
+            </li>
+            {{/each}}
+        </ul>
+    </section>
+    {{/each}}
+    {{else}}
+    <div class="empty">
+        <strong>Os grupos aparecem aqui em breve</strong>
+        Enquanto isso, fale com a pessoa que te indicou o site para receber o link do grupo.
+    </div>
+    {{/if}}
+</div>
+{{/layout}}

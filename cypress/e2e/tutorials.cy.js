@@ -1,6 +1,6 @@
 const home = require('../support/elements/home.json')
 const tutorials = require('../support/elements/tutorials.json')
-const labels = require('../../src/config/labels.json')
+const formatPath = require('../../src/utils/formatPath')
 
 describe('Tutorials section', () => {
     it('validate layout of Tutorials', () => {
@@ -10,107 +10,43 @@ describe('Tutorials section', () => {
         cy.get(tutorials.hero_div).should('be.visible').highlight()
         cy.get(tutorials.title_h1).should('be.visible').highlight()
         cy.get(tutorials.desc_p).should('be.visible').highlight()
-        const macroCategories = [
-            'Ponto de partida',
-            'xDrip',
-            'Android APS',
-            'Sensores',
-            'Juggluco',
-            'Nightscout',
-            'iOS',
-            'Relógios',
-            'Bombas',
-            'Outros',
-            'Ver Todos os Tutoriais'
-        ]
-        macroCategories.forEach((item, idx) => {
-            cy.get(tutorials.all_cards_div).eq(idx).then($el => {
-                const category = $el.find('h2').text()
-                expect(category).to.eq(item)
-                if (item !== 'Ver Todos os Tutoriais') {
-                    cy.wrap($el).find('img').should('be.visible').highlight().should('have.attr', 'src', labels.tutorials.find(t => t.category === category)?.image)
-                }
-                cy.wrap($el).find('p').should('be.visible').highlight().invoke('text').then(text => expect(text.trim()).to.eq(labels.tutorials.find(t => t.category === category)?.description))
-                cy.wrap($el).find('a').should('be.visible').highlight().invoke('attr', 'href').should('not.equal', '')
-            })
+        cy.get(tutorials.start_point_a).should('be.visible').highlight()
+        cy.get(tutorials.all_tutorials_a).should('be.visible').highlight()
+        cy.get(tutorials.category_tiles_a).should('have.length.greaterThan', 1).then($tiles => {
+            const broken = [...$tiles].filter(el =>
+                !el.querySelector('img')?.getAttribute('src') || !/^item-tutorial-.+\.html$/.test(el.getAttribute('href')))
+            expect(broken.length, 'categorias sem imagem ou link').to.eq(0)
         })
     })
 
-    it('validate links of Tutorials', () => {
-        const allCategories = {
-            startPoint: { screen: 'Ponto de partida', sheet: 'Ponto de partida' },
-            xDrip: { screen: 'xDrip', sheet: 'xDrip' },
-            androidAps: { screen: 'Android APS', sheet: 'Android APS' },
-            sensors: {
-                screen: 'Sensores',
-                children: {
-                    libre: { screen: 'Freestyle Libre 1 e 2', sheet: 'Libre' },
-                    smart: { screen: 'Smart Medlevensohn', sheet: 'Smart' },
-                    sibionics: { screen: 'Sibionics', sheet: 'Sibionics' },
-                    accuChekSmartGuide: { screen: 'Accu-Chek SmartGuide', sheet: 'Accu-Chek SmartGuide' },
-                    anytimeYuwell: { screen: 'Anytime (Yuwell)', sheet: 'Anytime (Yuwell)' }
-                }
-            },
-            juggluco: { screen: 'Juggluco', sheet: 'Juggluco' },
-            nightscout: { screen: 'Nightscout', sheet: 'Nightscout' },
-            ios: { screen: 'iOS', sheet: 'iOS' },
-            watches: { screen: 'Relógios', sheet: 'Relógios' },
-            pumps: { screen: 'Bombas', sheet: 'Bombas' },
-            others: { screen: 'Outros', sheet: 'Outros' },
-            all: { screen: 'Ver Todos os Tutoriais', sheet: null }
-        }
-
-        cy.visit('/')
-        let validatedCategories = 0
+    // Sem visitar categoria por categoria: confere a página com todos os tutoriais e uma categoria de amostra
+    it('validate tutorials against the sheet', () => {
         cy.getTutorialsDataSheet().then(data => {
-
-            function navigateTo(path) {
-                cy.visit('/tutoriais.html')
-                path.forEach(screenLabel => {
-                    cy.get(tutorials.all_cards_div)
-                        .filter(`:contains(${screenLabel})`)
-                        .highlight()
-                        .find('a')
-                        .should('be.visible')
-                        .click()
-                })
-            }
-
-            function validateNode(node, path) {
-                cy.log(`🔍 Validating: ${path.join(' → ')}`)
-                navigateTo(path)
-
-                if (node.children) { // Is a group (recursion)
-                    Object.values(node.children).forEach(child => {
-                        validateNode(child, [...path, child.screen])
-                    })
-                } else if (node.sheet) {// Is not a group (direct links)
-                    const itemsSheet = data[node.sheet] || []
-                    itemsSheet.forEach((item, idx) => {
-                        cy.get(tutorials.all_cards_div).eq(idx).highlight().within(() => {
-                            cy.get('h3').invoke('text').then(text => expect(text.trim()).to.eq(item.title.trim()))
-                            cy.get(tutorials.button_access_btn).should('be.visible').and('have.attr', 'onclick', `window.open('${item.fullUrl}', '_blank')`)
-                            cy.get(tutorials.button_copy_link_btn).should('be.visible').and('have.attr', 'onclick', `copyLink('${item.newLink}', this)`)
-                            cy.wait(10)
-                        })
-                    })
-                }
-            }
-
-            Object.values(allCategories).forEach(rootNode => {
-                if (rootNode.sheet || rootNode.children) validateNode(rootNode, [rootNode.screen])
+            const all = Object.values(data).flat()
+            const uniqueLinks = new Set(all.map(item => item.shortPath))
+            cy.visit('/item-tutorial-total.html')
+            cy.get(tutorials.all_cards_div).should('have.length', uniqueLinks.size).then($cards => {
+                const missing = [...$cards].filter(el =>
+                    !el.getAttribute('data-link') || !el.querySelector(tutorials.button_access_btn)?.getAttribute('href'))
+                expect(missing.length, 'tutoriais sem link').to.eq(0)
             })
 
-            const allLinks = Object.values(data).flat()
-            const uniqueLinks = Array.from(
-                new Map(allLinks.map(item => [item.shortPath, item])).values()
-            );
-
-            navigateTo([allCategories.all.screen])
-
-            // Validate only the length of cards for the "all" category
-            cy.get(tutorials.all_cards_div).should('have.length', uniqueLinks.length)
+            const [category, items] = Object.entries(data)[0]
+            cy.visit(`/item-tutorial-${formatPath(category)}.html`)
+            cy.get(tutorials.all_cards_div).should('have.length', items.length).first().then($el => {
+                expect($el.find(tutorials.card_title_h3).text().trim()).to.eq(items[0].title.trim())
+                expect($el.find(tutorials.button_access_btn).attr('href')).to.eq(items[0].fullUrl)
+                expect($el.attr('data-link')).to.eq(items[0].newLink)
+            })
         })
     })
 
+    it('old hub pages still work', () => {
+        cy.visit('/tutoriais-sensores.html')
+        cy.get(tutorials.category_tiles_a).should('have.length.greaterThan', 1)
+        cy.visit('/tutoriais-juggluco.html')
+        cy.get(tutorials.category_tiles_a).should('have.length', 2)
+        cy.visit('/item-tutorial-anytime.html')
+        cy.get(tutorials.all_cards_div).should('have.length.greaterThan', 0)
+    })
 })

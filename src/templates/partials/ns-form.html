@@ -1,0 +1,31 @@
+<form class="step ns-form" data-ns-form novalidate>
+    <div class="form-row">
+        <label class="form-label" for="urlInput">Endereço do Nightscout</label>
+        <div class="input-wrap">
+            {{icon "link"}}
+            <input class="input" type="text" id="urlInput" inputmode="url" autocomplete="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://meunightscout.fly.dev" aria-describedby="urlHelp urlError">
+        </div>
+        <p class="form-help" id="urlHelp">O endereço que você abre no navegador para ver o gráfico. Pode colar o link do xDrip (o que tem @): a API Secret é separada sozinha.</p>
+        <p class="form-error" id="urlError" hidden>{{icon "circle-alert" "ico-sm"}}<span>Informe o endereço do Nightscout.</span></p>
+    </div>
+
+    <div class="form-row">
+        <label class="form-label" for="apiSecretInput">API Secret</label>
+        <div class="input-wrap input-wrap--btn">
+            {{icon "key-round"}}
+            <input class="input" type="password" id="apiSecretInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="A senha criada junto com o Nightscout" aria-describedby="apiSecretError">
+            <button type="button" class="input-btn" data-toggle-secret aria-label="Mostrar a API Secret" aria-pressed="false">{{icon "eye"}}</button>
+        </div>
+        <p class="form-error" id="apiSecretError" hidden>{{icon "circle-alert" "ico-sm"}}<span>Informe a API Secret.</span></p>
+    </div>
+
+    {{> @partial-block}}
+
+    <label class="check-row">
+        <input type="checkbox" id="rememberData">
+        <span class="check-row__box" aria-hidden="true">{{icon "check" "ico-sm"}}</span>
+        <span class="check-row__text">Lembrar neste aparelho<small>Não marque se o aparelho for de outra pessoa.</small></span>
+    </label>
+
+    <button type="submit" class="act act-primary act-block act-lg" data-ns-submit>{{icon submitIcon "ico-sm"}}<span>{{submitLabel}}</span></button>
+</form>

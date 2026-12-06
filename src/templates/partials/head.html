@@ -1,0 +1,26 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{#if pageTitle}}{{pageTitle}}{{else}}{{#if title}}{{title}} | {{/if}}Tecnologias no Diabetes{{/if}}</title>
+<meta name="description" content="{{#if description}}{{description}}{{else}}Apps, tutoriais em vídeo e ferramentas para o dia a dia com diabetes tipo 1, reunidos por voluntários.{{/if}}">
+<meta name="theme-color" content="#1463D6">
+<meta name="author" content="Rafael Assis (Equipe Milton Leão)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tecnologias no Diabetes">
+<meta property="og:title" content="{{#if pageTitle}}{{pageTitle}}{{else}}{{#if title}}{{title}} | {{/if}}Tecnologias no Diabetes{{/if}}">
+<meta property="og:description" content="{{#if description}}{{description}}{{else}}Apps, tutoriais em vídeo e ferramentas para o dia a dia com diabetes tipo 1.{{/if}}">
+<meta property="og:image" content="https://tecnologiasnodiabetes.com.br/img/web-app-manifest-512x512.png">
+<link rel="icon" type="image/png" href="./img/favicon-96x96.png" sizes="96x96">
+<link rel="shortcut icon" href="./img/favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Tecnologias no Diabetes">
+<link rel="manifest" href="./img/site.webmanifest">
+<link rel="preload" href="./fonts/atkinson-next-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/nunito-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./css/tailwind.css">
+<script id="theme-init-script">
+    (function () {
+        try {
+            if (localStorage.getItem('theme') === 'night') document.documentElement.classList.add('night');
+        } catch (e) {}
+    })();
+</script>

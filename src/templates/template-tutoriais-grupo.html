@@ -1,0 +1,25 @@
+{{#> layout title=title description=description nav="tutoriais"}}
+<section class="hero-cat dots theme-light" style="--cat: #0B7A61" id="hero-section-tutorials-group">
+    {{> hero-art src=image}}
+    <div class="hero-cat__in">
+        <a class="hero-cat__back" href="tutoriais.html">{{icon "chevron-left" "ico-sm"}}Tutoriais</a>
+        <h1 class="hero-cat__title">{{title}}</h1>
+        <p class="hero-cat__text">{{description}}</p>
+        <p class="hero-cat__count">{{plural categories.length "opção" "opções"}}</p>
+    </div>
+</section>
+
+<div class="wrap">
+    <div class="grid-2" style="margin-top:1rem" id="recursos">
+        {{#each categories}}
+        <a class="cat-tile theme-{{theme}}" href="{{url}}" style="--cat: {{color}}" id="card-{{slug}}">
+            <span class="cat-tile__img dots"><img src="{{image}}" alt="" loading="lazy" width="120" height="88"></span>
+            <span class="cat-tile__body">
+                <span class="cat-tile__name">{{title}}</span>
+                <span class="cat-tile__count">{{plural count "tutorial" "tutoriais"}}</span>
+            </span>
+        </a>
+        {{/each}}
+    </div>
+</div>
+{{/layout}}

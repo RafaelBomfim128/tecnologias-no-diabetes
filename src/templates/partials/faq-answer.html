@@ -1,0 +1,37 @@
+<div class="faq__content">{{{item.answer}}}</div>
+{{#if item.details}}
+<details class="faq-more" data-cy="faq-more">
+    <summary>{{icon "book-open" "ico-sm"}}<span>Para quem quer entender mais</span>{{icon "chevron-down" "faq__chev"}}</summary>
+    <div class="faq__content">{{{item.details}}}</div>
+</details>
+{{/if}}
+{{#if item.relatedLinks.length}}
+<ul class="faq-related" aria-label="Ver também" data-cy="faq-related">
+    {{#each item.relatedLinks}}
+    <li>
+        <a class="faq-related__link" href="{{href}}"{{#if external}} target="_blank" rel="noopener"{{/if}}>
+            <span class="faq-related__icon">{{icon icon}}</span>
+            <span class="faq-related__text"><small>{{action}}</small>{{title}}</span>
+            {{icon "chevron-right" "row__end"}}
+        </a>
+    </li>
+    {{/each}}
+</ul>
+{{/if}}
+{{#if item.id}}
+<div class="faq-vote" data-faq-vote="{{item.id}}" data-cy="faq-vote">
+    <p class="faq-vote__q">Isso ajudou?</p>
+    <div class="faq-vote__actions" role="group" aria-label="Isso ajudou?">
+        <button type="button" class="faq-vote__btn" data-vote="yes">{{icon "thumbs-up" "ico-sm"}}<span>Sim</span></button>
+        <button type="button" class="faq-vote__btn" data-vote="no">{{icon "thumbs-down" "ico-sm"}}<span>Não</span></button>
+    </div>
+    <p class="faq-vote__thanks" data-vote-thanks role="status" hidden></p>
+</div>
+{{/if}}
+{{#if item.group}}
+<a class="faq-help" href="{{item.group.href}}" target="_blank" rel="noopener" data-cy="faq-group">
+    <span class="faq-help__icon">{{icon "message-circle"}}</span>
+    <span class="faq-help__text"><strong>{{item.group.title}}</strong>{{item.group.desc}}</span>
+</a>
+{{/if}}
+{{#if item.updatedAt}}<p class="faq-date">Atualizado em {{item.updatedAt}}</p>{{/if}}
