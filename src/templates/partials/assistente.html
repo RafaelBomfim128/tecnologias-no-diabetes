@@ -27,8 +27,18 @@
         </div>
     </div>
 
+    {{!-- "Não sou um robô" (Turnstile): fica invisível; só aparece no meio do painel quando a Cloudflare pede o toque.
+         Enquanto aparece, o formulário fica travado. --}}
+    <div class="ask-verify" data-ask-verify aria-hidden="true" data-cy="ask-verify">
+        <div class="ask-verify__card" role="group" aria-labelledby="ask-verify-title">
+            <span class="ask-verify__icon">{{icon "shield-check"}}</span>
+            <p class="ask-verify__title" id="ask-verify-title">Confirme que você é uma pessoa</p>
+            <p class="ask-verify__text">Toque na caixinha abaixo. É só uma vez e protege o assistente gratuito contra robôs.</p>
+            <div class="ask-turnstile" id="ask-turnstile"></div>
+        </div>
+    </div>
+
     <form class="ask-form" data-ask-form action="javascript:void(0)">
-        <div class="ask-turnstile" id="ask-turnstile"></div>
         <div class="ask-form__row">
             <label class="sr-only" for="ask-input">Sua pergunta</label>
             <textarea id="ask-input" class="ask-input" rows="2" maxlength="300" placeholder="Escreva sua pergunta" enterkeyhint="send" data-cy="ask-input"></textarea>

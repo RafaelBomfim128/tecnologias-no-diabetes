@@ -53,6 +53,7 @@ describe('assistente: pergunta e erros', () => {
         expect(A.errorMessage(429).search).toBe(true);
         expect(A.errorMessage(503).text).toMatch(/fora do ar/);
         expect(A.errorMessage(0).text).toMatch(/internet/);
+        expect(A.errorMessage(0).retry).toBe(true);
         expect(A.errorMessage(403, { error: 'verificacao' }).retry).toBe(true);
         expect(A.errorMessage(400).search).toBe(false);
     });

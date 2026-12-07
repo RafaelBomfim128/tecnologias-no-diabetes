@@ -2,16 +2,20 @@
 // (src/config/assistente.json com "ativo": true, ou ASSISTENTE_ATIVO=1 no build). A API e o Turnstile são simulados.
 const SITE = 'https://tecnologiasnodiabetes.com.br/'
 
-function visitWithFakeTurnstile(path = '/', { pass } = {}) {
+// manual: a "Cloudflare" de mentira não aprova sozinha; o teste chama win.__turnstileOptions (como o toque da pessoa)
+function visitWithFakeTurnstile(path = '/', { pass, manual = false } = {}) {
     cy.visit(path, {
         onBeforeLoad(win) {
             win.sessionStorage.clear()
             if (pass) win.sessionStorage.setItem('tnd-assistente-passe', JSON.stringify(pass))
             let options = null
             win.__turnstileChecks = 0
-            const check = () => { win.__turnstileChecks += 1; setTimeout(() => options.callback('token-de-teste'), 10) }
+            const check = () => {
+                win.__turnstileChecks += 1
+                if (!manual) setTimeout(() => options.callback('token-de-teste'), 10)
+            }
             win.turnstile = {
-                render(el, opts) { options = opts; check(); return 'w1' },
+                render(el, opts) { options = opts; win.__turnstileOptions = opts; check(); return 'w1' },
                 reset() { check() },
                 remove() {}
             }
@@ -81,6 +85,57 @@ describe('Assistente com IA', function () {
 
         cy.get('[data-cy="ask-close"]').should('be.visible').click()
         cy.get('#ask-dialog').should('not.be.visible')
+    })
+
+    it('pergunta enviada antes do "não sou um robô" espera o toque, com o cartão no meio e o formulário travado', function () {
+        visitWithFakeTurnstile('/', { manual: true })
+        skipIfOff(this)
+        const bodies = []
+        cy.intercept('POST', '**/api/assistente', req => {
+            bodies.push(req.body)
+            req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
+        }).as('ask')
+
+        cy.get('[data-cy="ask-open"]').click()
+        cy.get('[data-cy="ask-verify"]').should('not.be.visible')
+        cy.get('[data-cy="ask-input"]').type('Olá, como calibrar o sensor?{enter}')
+        cy.get('.ask-answer').should('contain', 'Procurando no site')
+
+        // A Cloudflare pede o toque: o cartão aparece e o formulário trava
+        cy.window().then(win => win.__turnstileOptions['before-interactive-callback']())
+        cy.get('[data-cy="ask-verify"]').should('be.visible').and('contain', 'Confirme que você é uma pessoa')
+        cy.get('[data-cy="ask-input"]').should('be.disabled')
+        cy.get('[data-cy="ask-send"]').should('be.disabled')
+        cy.get('.ask-answer').should('contain', 'Confirme que você é uma pessoa')
+        cy.wait(16000) // mais do que a espera antiga (15 s): a pergunta não pode ter sido mandada sem a confirmação
+        cy.wrap(bodies).should('have.length', 0)
+
+        // A pessoa toca: a pergunta segue sozinha com o token
+        cy.window().then(win => {
+            win.__turnstileOptions['after-interactive-callback']()
+            win.__turnstileOptions.callback('token-tocado')
+        })
+        cy.wait('@ask').its('request.body.token').should('equal', 'token-tocado')
+        cy.get('[data-cy="ask-verify"]').should('not.be.visible')
+        cy.get('.ask-answer').should('contain', 'Resposta de teste')
+        cy.get('[data-cy="ask-input"]').should('not.be.disabled')
+    })
+
+    it('"Tentar de novo" manda a mesma pergunta sem digitar de novo', function () {
+        visitWithFakeTurnstile()
+        skipIfOff(this)
+        let calls = 0
+        cy.intercept('POST', '**/api/assistente', req => {
+            calls += 1
+            if (calls === 1) req.reply({ statusCode: 403, body: { error: 'verificacao', motivo: 'reprovado' } })
+            else req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
+        }).as('ask')
+        cy.get('[data-cy="ask-open"]').click()
+        cy.get('[data-cy="ask-input"]').type('como calibrar o sensor{enter}')
+        cy.get('[data-cy="ask-retry"]').should('be.visible').click()
+        cy.get('.ask-answer').should('contain', 'Resposta de teste')
+        cy.get('.ask-question').should('have.length', 1).and('contain', 'como calibrar o sensor')
+        cy.get('.ask-answer--error').should('not.exist')
     })
 
     it('passe recusado: volta ao "não sou um robô" uma vez e responde', function () {

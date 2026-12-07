@@ -105,9 +105,9 @@
     function errorMessage(status, body) {
         if (status === 400) return { text: 'Escreva a pergunta com 3 a 300 letras.', search: false };
         if (status === 429) return { text: 'Muitas perguntas seguidas. Espere alguns minutos ou procure na busca do site.', search: true };
-        if (status === 403 && body && body.error === 'verificacao') return { text: 'Não consegui confirmar que a pergunta veio de uma pessoa. Tente de novo.', search: false, retry: true };
+        if (status === 403 && body && body.error === 'verificacao') return { text: 'Não consegui confirmar que a pergunta veio de uma pessoa. Toque em "Tentar de novo": a pergunta já está guardada.', search: false, retry: true };
         if (status === 503) return { text: 'O assistente está fora do ar agora. Procure na busca do site.', search: true };
-        if (status === 0) return { text: 'Não consegui falar com o assistente. Confira a internet ou procure na busca do site.', search: true };
+        if (status === 0) return { text: 'Não consegui falar com o assistente. Confira a internet e tente de novo, ou procure na busca do site.', search: true, retry: true };
         return { text: 'Algo deu errado. Tente de novo daqui a pouco ou procure na busca do site.', search: true };
     }
 
@@ -162,10 +162,33 @@
         var send = dialog.querySelector('.ask-send');
         var hint = dialog.querySelector('[data-ask-hint]');
         var intro = dialog.querySelector('[data-ask-intro]');
+        var verify = dialog.querySelector('[data-ask-verify]');
         var busy = false;
         var previous = [];
         var pass = loadPass();
-        var ts = { widget: null, token: null, failed: false, loading: null };
+        var waitingBox = null;
+        var ts = { widget: null, token: null, failed: false, loading: null, interactive: false };
+
+        // Formulário travado enquanto espera a resposta (só o botão) ou o toque no "não sou um robô" (tudo)
+        function updateControls() {
+            input.disabled = ts.interactive;
+            send.disabled = busy || ts.interactive;
+            dialog.querySelectorAll('[data-ask-example]').forEach(function (b) { b.disabled = ts.interactive; });
+        }
+
+        var WAIT_HTML = '<p class="ask-wait">' + TND.icon('loader-circle', 'ico-sm ask-spin') + 'Procurando no site…</p>';
+        var VERIFY_HTML = '<p class="ask-wait">' + TND.icon('shield-check', 'ico-sm') + 'Confirme que você é uma pessoa no quadro do meio da tela. Depois eu procuro a resposta.</p>';
+
+        // Mostra o cartão do "não sou um robô" no meio do painel (só quando a Cloudflare pede o toque)
+        function showVerify(open) {
+            ts.interactive = open;
+            if (verify) {
+                verify.classList.toggle('is-open', open);
+                verify.setAttribute('aria-hidden', String(!open));
+            }
+            if (waitingBox) waitingBox.innerHTML = open ? VERIFY_HTML : WAIT_HTML;
+            updateControls();
+        }
 
         function updateFab() { fab.hidden = navigator.onLine === false; }
         updateFab();
@@ -196,20 +219,30 @@
                     appearance: 'interaction-only',
                     language: 'pt-br',
                     'refresh-expired': 'auto',
-                    callback: function (token) { ts.token = token; ts.failed = false; },
+                    'refresh-timeout': 'auto',
+                    callback: function (token) { ts.token = token; ts.failed = false; showVerify(false); },
                     'expired-callback': function () { ts.token = null; },
-                    'error-callback': function () { ts.failed = true; }
+                    'before-interactive-callback': function () { showVerify(true); },
+                    'after-interactive-callback': function () { showVerify(false); },
+                    'unsupported-callback': function () { ts.failed = true; showVerify(false); },
+                    'error-callback': function () { ts.failed = true; showVerify(false); }
                 });
-            }, function () { ts.failed = true; });
+            }, function () { ts.failed = true; ts.loading = null; });
         }
 
-        // Espera o token (até 15 s). Sem token, o backend recusa e a pessoa pode tentar de novo.
+        // Espera o token. Enquanto o cartão do "não sou um robô" está aberto, espera a pessoa tocar
+        // (até 5 minutos); sem o cartão, até 20 s. Sem token, o backend recusa e aparece "Tentar de novo".
         function takeToken() {
             return new Promise(function (resolve) {
                 var started = Date.now();
+                var quiet = 0;
+                var last = started;
                 (function check() {
+                    var now = Date.now();
+                    if (!ts.interactive) quiet += now - last;
+                    last = now;
                     if (ts.token) { var t = ts.token; ts.token = null; resolve(t); return; }
-                    if (ts.failed || Date.now() - started > 15000) { resolve(''); return; }
+                    if (ts.failed || quiet > 20000 || now - started > 300000) { showVerify(false); resolve(''); return; }
                     setTimeout(check, 200);
                 }());
             });
@@ -217,6 +250,7 @@
 
         function resetTurnstile() {
             ts.token = null;
+            ts.failed = false;
             if (window.turnstile && ts.widget !== null) {
                 try { window.turnstile.reset(ts.widget); } catch (e) { /* recomeça na próxima abertura */ }
             }
@@ -263,7 +297,10 @@
         function renderError(box, status, body, question) {
             var e = errorMessage(status, body);
             box.className = 'ask-answer ask-answer--error';
-            box.innerHTML = '<p>' + TND.escapeHtml(e.text) + '</p>' + (e.search ? searchButton(question) : '');
+            box.innerHTML = '<p>' + TND.escapeHtml(e.text) + '</p>' +
+                (e.retry ? '<button type="button" class="act act-primary ask-retry" data-ask-retry="' + TND.escapeHtml(question) + '" data-cy="ask-retry">' +
+                    TND.icon('rotate-ccw', 'ico-sm') + '<span>Tentar de novo</span></button>' : '') +
+                (e.search ? searchButton(question) : '');
         }
 
         function ask(question) {
@@ -276,10 +313,11 @@
             }
             hint.hidden = true;
             busy = true;
-            send.disabled = true;
             if (intro) intro.hidden = true;
             append('<p>' + TND.escapeHtml(q) + '</p>', 'ask-question');
-            var box = append('<p class="ask-wait">' + TND.icon('loader-circle', 'ico-sm ask-spin') + 'Procurando no site…</p>', 'ask-answer');
+            var box = append(ts.interactive ? VERIFY_HTML : WAIT_HTML, 'ask-answer');
+            waitingBox = box;
+            updateControls();
             input.value = '';
 
             var context = previous.slice();
@@ -293,6 +331,7 @@
                     return res;
                 });
             }).then(function (res) {
+                waitingBox = null;
                 var body = res.body;
                 if (body && body.passe) savePass(body.passe);
                 if (res.status === 200 && body && body.texto) {
@@ -303,7 +342,7 @@
                 }
             }).then(function () {
                 busy = false;
-                send.disabled = false;
+                updateControls();
                 box.scrollIntoView({ block: 'start', behavior: 'smooth' });
             });
         }
@@ -352,7 +391,7 @@
         // Um token novo do Turnstile (cada token vale uma vez só)
         function verifiedToken() {
             if (ts.widget !== null && !ts.token) resetTurnstile();
-            else startTurnstile();
+            else { ts.failed = false; startTurnstile(); }
             return takeToken();
         }
 
@@ -381,6 +420,18 @@
         dialog.addEventListener('click', function (e) {
             var example = e.target.closest('[data-ask-example]');
             if (example) { ask(example.textContent); return; }
+
+            var retry = e.target.closest('[data-ask-retry]');
+            if (retry) {
+                if (busy) return;
+                // Tira a tentativa que falhou e manda a mesma pergunta de novo, sem precisar digitar
+                var failed = retry.closest('.ask-answer');
+                var asked = failed && failed.previousElementSibling;
+                if (asked && asked.classList.contains('ask-question')) asked.remove();
+                if (failed) failed.remove();
+                ask(retry.getAttribute('data-ask-retry'));
+                return;
+            }
 
             var search = e.target.closest('[data-ask-search]');
             if (search) { TND.openSearchFrom(dialog, search.getAttribute('data-ask-search')); return; }
