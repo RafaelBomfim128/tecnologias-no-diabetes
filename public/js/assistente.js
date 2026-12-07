@@ -1,6 +1,7 @@
 /* Assistente com IA ("Pergunte ao TnD"): balão em todas as páginas quando está ligado.
    A pergunta vai para o backend (POST /api/assistente), que procura nas páginas do site e
-   responde com texto fixo, com IA ou só com links. Nada fica guardado no aparelho.
+   responde com texto fixo, com IA ou só com links. No aparelho fica só o passe da verificação
+   ("não sou um robô"), até fechar a aba; as perguntas não ficam guardadas.
    Usado no navegador (window.TNDAssistant + balão) e nos testes (require). */
 (function (root, factory) {
     var api = factory();
@@ -122,10 +123,20 @@
         return previous.concat([question]).slice(-MAX_PREVIOUS);
     }
 
-    function askBody(question, token, previous) {
-        var body = { pergunta: question, token: token };
+    // auth: { passe } (já verificado antes) ou { token } (do Turnstile)
+    function askBody(question, auth, previous) {
+        var body = { pergunta: question };
+        if (auth && auth.passe) body.passe = auth.passe;
+        else body.token = (auth && auth.token) || '';
         if (previous && previous.length) body.anteriores = previous.slice(-MAX_PREVIOUS);
         return body;
+    }
+
+    // O passe só é usado se ainda faltar mais de 1 minuto para vencer
+    var PASS_KEY = 'tnd-assistente-passe';
+    var PASS_MARGIN_MS = 60000;
+    function usablePass(pass, now) {
+        return pass && typeof pass.valor === 'string' && Number(pass.expiraEm) - PASS_MARGIN_MS > now ? pass.valor : null;
     }
 
     /* ---------------- Navegador ---------------- */
@@ -153,6 +164,7 @@
         var intro = dialog.querySelector('[data-ask-intro]');
         var busy = false;
         var previous = [];
+        var pass = loadPass();
         var ts = { widget: null, token: null, failed: false, loading: null };
 
         function updateFab() { fab.hidden = navigator.onLine === false; }
@@ -270,38 +282,83 @@
             var box = append('<p class="ask-wait">' + TND.icon('loader-circle', 'ico-sm ask-spin') + 'Procurando no site…</p>', 'ask-answer');
             input.value = '';
 
-            takeToken().then(function (token) {
-                var controller = typeof AbortController === 'function' ? new AbortController() : null;
-                var timer = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
-                return fetch(base + '/api/assistente', {
-                    method: 'POST',
-                    headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
-                    body: JSON.stringify(askBody(q, token, previous)),
-                    signal: controller ? controller.signal : undefined
-                }).then(function (r) {
-                    clearTimeout(timer);
-                    return r.json().catch(function () { return null; }).then(function (body) {
-                        if (r.ok && body && body.texto) {
-                            renderAnswer(box, body, q);
-                            previous = rememberQuestion(previous, q);
-                        }
-                        else renderError(box, r.status, body, q);
-                    });
-                }, function () {
-                    clearTimeout(timer);
-                    renderError(box, 0, null, q);
+            var context = previous.slice();
+            credentials().then(function (auth) {
+                return post(q, auth, context).then(function (res) {
+                    // Passe recusado (serviço reiniciou, trocou de rede…): volta ao Turnstile uma vez
+                    if (res.status === 403 && auth.passe) {
+                        savePass(null);
+                        return verifiedToken().then(function (token) { return post(q, { token: token }, context); });
+                    }
+                    return res;
                 });
+            }).then(function (res) {
+                var body = res.body;
+                if (body && body.passe) savePass(body.passe);
+                if (res.status === 200 && body && body.texto) {
+                    renderAnswer(box, body, q);
+                    previous = rememberQuestion(previous, q);
+                } else {
+                    renderError(box, res.status, body, q);
+                }
             }).then(function () {
                 busy = false;
                 send.disabled = false;
-                resetTurnstile();
                 box.scrollIntoView({ block: 'start', behavior: 'smooth' });
             });
         }
 
+        // Devolve { status, body }; status 0 quando não houve resposta (sem internet, demora)
+        function post(q, auth, context) {
+            var controller = typeof AbortController === 'function' ? new AbortController() : null;
+            var timer = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
+            return fetch(base + '/api/assistente', {
+                method: 'POST',
+                headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
+                body: JSON.stringify(askBody(q, auth, context)),
+                signal: controller ? controller.signal : undefined
+            }).then(function (r) {
+                clearTimeout(timer);
+                return r.json().catch(function () { return null; }).then(function (body) {
+                    return { status: r.status, body: body };
+                });
+            }, function () {
+                clearTimeout(timer);
+                return { status: 0, body: null };
+            });
+        }
+
+        /* Passe: depois da primeira verificação, o backend entrega um passe de 30 minutos.
+           Fica na aba (sessionStorage) para valer também nas outras páginas do site. */
+        function loadPass() {
+            try { return JSON.parse(window.sessionStorage.getItem(PASS_KEY) || 'null'); } catch (e) { return null; }
+        }
+
+        function savePass(value) {
+            pass = value;
+            try {
+                if (value) window.sessionStorage.setItem(PASS_KEY, JSON.stringify(value));
+                else window.sessionStorage.removeItem(PASS_KEY);
+            } catch (e) { /* navegador sem sessionStorage: o passe fica só na memória */ }
+        }
+
+        // Com passe válido, usa o passe; sem ele, o "não sou um robô" do Turnstile
+        function credentials() {
+            var value = usablePass(pass, Date.now());
+            if (value) return Promise.resolve({ passe: value });
+            return verifiedToken().then(function (token) { return { token: token }; });
+        }
+
+        // Um token novo do Turnstile (cada token vale uma vez só)
+        function verifiedToken() {
+            if (ts.widget !== null && !ts.token) resetTurnstile();
+            else startTurnstile();
+            return takeToken();
+        }
+
         function open(question) {
             TND.openDialog(dialog);
-            startTurnstile();
+            if (!usablePass(pass, Date.now())) startTurnstile();
             if (question) input.value = question;
             setTimeout(function () { input.focus(); }, 60);
         }
@@ -350,6 +407,7 @@
         siteHref: siteHref,
         validQuestion: validQuestion,
         rememberQuestion: rememberQuestion,
-        askBody: askBody
+        askBody: askBody,
+        usablePass: usablePass
     };
 }));

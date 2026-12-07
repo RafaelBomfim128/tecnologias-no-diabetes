@@ -2,12 +2,17 @@
 // (src/config/assistente.json com "ativo": true, ou ASSISTENTE_ATIVO=1 no build). A API e o Turnstile são simulados.
 const SITE = 'https://tecnologiasnodiabetes.com.br/'
 
-function visitWithFakeTurnstile(path = '/') {
+function visitWithFakeTurnstile(path = '/', { pass } = {}) {
     cy.visit(path, {
         onBeforeLoad(win) {
+            win.sessionStorage.clear()
+            if (pass) win.sessionStorage.setItem('tnd-assistente-passe', JSON.stringify(pass))
+            let options = null
+            win.__turnstileChecks = 0
+            const check = () => { win.__turnstileChecks += 1; setTimeout(() => options.callback('token-de-teste'), 10) }
             win.turnstile = {
-                render(el, opts) { setTimeout(() => opts.callback('token-de-teste'), 10); return 'w1' },
-                reset() {},
+                render(el, opts) { options = opts; check(); return 'w1' },
+                reset() { check() },
                 remove() {}
             }
         }
@@ -50,13 +55,14 @@ describe('Assistente com IA', function () {
         cy.get('[data-ask-vote]').should('contain', 'Obrigado')
     })
 
-    it('a segunda pergunta leva a anterior junto, e o X fecha o painel', function () {
+    it('a segunda pergunta leva a anterior e usa o passe (sem novo "não sou um robô"); o X fecha o painel', function () {
         visitWithFakeTurnstile()
         skipIfOff(this)
         const bodies = []
         cy.intercept('POST', '**/api/assistente', req => {
             bodies.push(req.body)
-            req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
+            const passe = bodies.length === 1 ? { passe: { valor: 'passe-de-teste', expiraEm: Date.now() + 30 * 60000 } } : {}
+            req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma', ...passe })
         }).as('ask')
 
         cy.get('[data-cy="ask-open"]').click()
@@ -66,11 +72,34 @@ describe('Assistente com IA', function () {
         cy.get('[data-cy="ask-input"]').type('quero usando o juggluco{enter}')
         cy.wait('@ask').then(() => {
             expect(bodies[0]).to.not.have.property('anteriores')
+            expect(bodies[0].token).to.equal('token-de-teste')
             expect(bodies[1].anteriores).to.deep.equal(['como conectar o smart ao xdrip'])
+            expect(bodies[1].passe).to.equal('passe-de-teste')
+            expect(bodies[1]).to.not.have.property('token')
         })
+        cy.window().its('__turnstileChecks').should('equal', 1)
 
         cy.get('[data-cy="ask-close"]').should('be.visible').click()
         cy.get('#ask-dialog').should('not.be.visible')
+    })
+
+    it('passe recusado: volta ao "não sou um robô" uma vez e responde', function () {
+        visitWithFakeTurnstile('/', { pass: { valor: 'passe-velho', expiraEm: Date.now() + 20 * 60000 } })
+        skipIfOff(this)
+        const bodies = []
+        cy.intercept('POST', '**/api/assistente', req => {
+            bodies.push(req.body)
+            if (req.body.passe) req.reply({ statusCode: 403, body: { error: 'verificacao', motivo: 'sem_token' } })
+            else req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
+        }).as('ask')
+        cy.get('[data-cy="ask-open"]').click()
+        cy.get('[data-cy="ask-input"]').type('como calibrar o sensor{enter}')
+        cy.get('.ask-answer').should('contain', 'Resposta de teste')
+        cy.wrap(bodies).should('have.length', 2).then(() => {
+            expect(bodies[0].passe).to.equal('passe-velho')
+            expect(bodies[1].token).to.equal('token-de-teste')
+        })
+        cy.window().then(win => expect(win.sessionStorage.getItem('tnd-assistente-passe')).to.equal(null))
     })
 
     it('sem o assistente no ar, oferece a busca do site com a pergunta', function () {

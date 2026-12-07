@@ -72,10 +72,26 @@ describe('assistente: conversa', () => {
     });
 
     test('a primeira pergunta vai sozinha; as seguintes levam as anteriores', () => {
-        expect(A.askBody('como conectar o smart', 'tk', [])).toEqual({ pergunta: 'como conectar o smart', token: 'tk' });
-        expect(A.askBody('e com o juggluco?', 'tk', ['como conectar o smart'])).toEqual({
-            pergunta: 'e com o juggluco?', token: 'tk', anteriores: ['como conectar o smart']
+        expect(A.askBody('como conectar o smart', { token: 'tk' }, [])).toEqual({ pergunta: 'como conectar o smart', token: 'tk' });
+        expect(A.askBody('e com o juggluco?', { passe: 'p1' }, ['como conectar o smart'])).toEqual({
+            pergunta: 'e com o juggluco?', passe: 'p1', anteriores: ['como conectar o smart']
         });
+    });
+});
+
+describe('assistente: passe da verificação', () => {
+    const agora = 1000000;
+
+    test('usa o passe só se faltar mais de 1 minuto para vencer', () => {
+        expect(A.usablePass({ valor: 'p1', expiraEm: agora + 10 * 60000 }, agora)).toBe('p1');
+        expect(A.usablePass({ valor: 'p1', expiraEm: agora + 30000 }, agora)).toBeNull();
+        expect(A.usablePass({ valor: 'p1', expiraEm: agora - 1 }, agora)).toBeNull();
+    });
+
+    test('passe ausente ou estranho não é usado', () => {
+        expect(A.usablePass(null, agora)).toBeNull();
+        expect(A.usablePass({ expiraEm: agora + 600000 }, agora)).toBeNull();
+        expect(A.usablePass({ valor: 'p1', expiraEm: 'amanhã' }, agora)).toBeNull();
     });
 });
 
