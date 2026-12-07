@@ -115,6 +115,19 @@
         return t.length >= MIN && t.length <= MAX ? t : null;
     }
 
+    // Perguntas anteriores da conversa que vão junto com a próxima (só as perguntas, só as 2 últimas),
+    // para o assistente entender continuações como "e com o Juggluco?". Ficam só na memória da página.
+    var MAX_PREVIOUS = 2;
+    function rememberQuestion(previous, question) {
+        return previous.concat([question]).slice(-MAX_PREVIOUS);
+    }
+
+    function askBody(question, token, previous) {
+        var body = { pergunta: question, token: token };
+        if (previous && previous.length) body.anteriores = previous.slice(-MAX_PREVIOUS);
+        return body;
+    }
+
     /* ---------------- Navegador ---------------- */
     function start() {
         if (typeof document === 'undefined') return;
@@ -139,6 +152,7 @@
         var hint = dialog.querySelector('[data-ask-hint]');
         var intro = dialog.querySelector('[data-ask-intro]');
         var busy = false;
+        var previous = [];
         var ts = { widget: null, token: null, failed: false, loading: null };
 
         function updateFab() { fab.hidden = navigator.onLine === false; }
@@ -196,7 +210,7 @@
             }
         }
 
-        /* Conversa (só nesta página; cada pergunta é independente) */
+        /* Conversa (só nesta página: some ao trocar de página ou recarregar) */
         function append(html, cls) {
             var el = document.createElement('div');
             el.className = cls;
@@ -262,12 +276,15 @@
                 return fetch(base + '/api/assistente', {
                     method: 'POST',
                     headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ pergunta: q, token: token }),
+                    body: JSON.stringify(askBody(q, token, previous)),
                     signal: controller ? controller.signal : undefined
                 }).then(function (r) {
                     clearTimeout(timer);
                     return r.json().catch(function () { return null; }).then(function (body) {
-                        if (r.ok && body && body.texto) renderAnswer(box, body, q);
+                        if (r.ok && body && body.texto) {
+                            renderAnswer(box, body, q);
+                            previous = rememberQuestion(previous, q);
+                        }
                         else renderError(box, r.status, body, q);
                     });
                 }, function () {
@@ -331,6 +348,8 @@
         formatAnswer: formatAnswer,
         errorMessage: errorMessage,
         siteHref: siteHref,
-        validQuestion: validQuestion
+        validQuestion: validQuestion,
+        rememberQuestion: rememberQuestion,
+        askBody: askBody
     };
 }));

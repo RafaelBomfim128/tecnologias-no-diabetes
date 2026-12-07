@@ -19,7 +19,8 @@ const TURNSTILE_TESTE = '1x00000000000000000000AA';
 // Assistente com IA: ligado em src/config/assistente.json (ou ASSISTENTE_ATIVO=1 para testar na máquina)
 function assistantSettings(settings = ASSISTENTE, env = process.env) {
     const forced = env.ASSISTENTE_ATIVO === '1';
-    const siteKey = String(settings.turnstileSiteKey || '').trim() || (forced ? TURNSTILE_TESTE : '');
+    // Na máquina (ASSISTENTE_ATIVO=1) vale sempre a chave de teste: a chave de verdade recusa o localhost
+    const siteKey = forced ? TURNSTILE_TESTE : String(settings.turnstileSiteKey || '').trim();
     if (settings.ativo && !siteKey) {
         addWarning('Assistente com IA: está ligado em src/config/assistente.json, mas sem a chave do Turnstile. O balão não aparece até a chave ser preenchida.');
     }

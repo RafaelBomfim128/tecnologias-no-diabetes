@@ -50,6 +50,29 @@ describe('Assistente com IA', function () {
         cy.get('[data-ask-vote]').should('contain', 'Obrigado')
     })
 
+    it('a segunda pergunta leva a anterior junto, e o X fecha o painel', function () {
+        visitWithFakeTurnstile()
+        skipIfOff(this)
+        const bodies = []
+        cy.intercept('POST', '**/api/assistente', req => {
+            bodies.push(req.body)
+            req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
+        }).as('ask')
+
+        cy.get('[data-cy="ask-open"]').click()
+        cy.get('[data-cy="ask-input"]').type('como conectar o smart ao xdrip{enter}')
+        cy.wait('@ask')
+        cy.get('.ask-answer').should('contain', 'Resposta de teste')
+        cy.get('[data-cy="ask-input"]').type('quero usando o juggluco{enter}')
+        cy.wait('@ask').then(() => {
+            expect(bodies[0]).to.not.have.property('anteriores')
+            expect(bodies[1].anteriores).to.deep.equal(['como conectar o smart ao xdrip'])
+        })
+
+        cy.get('[data-cy="ask-close"]').should('be.visible').click()
+        cy.get('#ask-dialog').should('not.be.visible')
+    })
+
     it('sem o assistente no ar, oferece a busca do site com a pergunta', function () {
         visitWithFakeTurnstile()
         skipIfOff(this)

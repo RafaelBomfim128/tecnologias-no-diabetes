@@ -2791,6 +2791,9 @@ html.night {
 
   .ask-dlg__title .ico { color: rgb(var(--brand)); }
 
+  /* X de fechar à direita (a seta da esquerda também fecha; o X é o que se procura no computador) */
+  .ask-dlg__close { margin-left: auto; }
+
   .ask-dlg__body {
     flex: 1;
     overflow-y: auto;

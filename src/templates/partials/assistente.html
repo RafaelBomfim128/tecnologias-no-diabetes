@@ -6,8 +6,9 @@
 
 <dialog class="ask-dlg" id="ask-dialog" aria-labelledby="ask-title">
     <div class="ask-dlg__bar">
-        <button type="button" class="icon-btn" data-close aria-label="Fechar o assistente">{{icon "chevron-left"}}</button>
+        <button type="button" class="icon-btn" data-close aria-label="Voltar">{{icon "chevron-left"}}</button>
         <h2 class="ask-dlg__title" id="ask-title">{{icon "sparkles" "ico-sm"}}Pergunte ao TnD</h2>
+        <button type="button" class="icon-btn ask-dlg__close" data-close aria-label="Fechar o assistente" data-cy="ask-close">{{icon "x"}}</button>
     </div>
 
     <div class="ask-dlg__body" id="ask-log" aria-live="polite">

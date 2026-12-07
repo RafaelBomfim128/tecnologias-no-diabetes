@@ -64,6 +64,21 @@ describe('assistente: pergunta e erros', () => {
     });
 });
 
+describe('assistente: conversa', () => {
+    test('guarda só as 2 últimas perguntas', () => {
+        let anteriores = [];
+        ['primeira', 'segunda', 'terceira'].forEach(q => { anteriores = A.rememberQuestion(anteriores, q); });
+        expect(anteriores).toEqual(['segunda', 'terceira']);
+    });
+
+    test('a primeira pergunta vai sozinha; as seguintes levam as anteriores', () => {
+        expect(A.askBody('como conectar o smart', 'tk', [])).toEqual({ pergunta: 'como conectar o smart', token: 'tk' });
+        expect(A.askBody('e com o juggluco?', 'tk', ['como conectar o smart'])).toEqual({
+            pergunta: 'e com o juggluco?', token: 'tk', anteriores: ['como conectar o smart']
+        });
+    });
+});
+
 describe('assistente: ligar e desligar no build', () => {
     beforeEach(() => clearWarnings());
 
@@ -82,6 +97,7 @@ describe('assistente: ligar e desligar no build', () => {
 
     test('ASSISTENTE_ATIVO=1 liga na máquina com a chave de teste da Cloudflare', () => {
         expect(assistantSettings({ ativo: false, turnstileSiteKey: '' }, { ASSISTENTE_ATIVO: '1' })).toEqual({ ativo: true, siteKey: '1x00000000000000000000AA' });
+        expect(assistantSettings({ ativo: true, turnstileSiteKey: '0x4AAA' }, { ASSISTENTE_ATIVO: '1' }).siteKey).toBe('1x00000000000000000000AA');
     });
 
     test('a configuração do repositório: ligada só com a chave pública de verdade', () => {
