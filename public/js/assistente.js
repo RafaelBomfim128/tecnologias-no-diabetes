@@ -167,27 +167,30 @@
         var previous = [];
         var pass = loadPass();
         var waitingBox = null;
-        var ts = { widget: null, token: null, failed: false, loading: null, interactive: false };
+        var ts = { widget: null, token: null, failed: false, loading: null, verifying: false };
 
-        // Formulário travado enquanto espera a resposta (só o botão) ou o toque no "não sou um robô" (tudo)
+        // Formulário travado enquanto espera a resposta (só o botão) ou a confirmação do "não sou um robô" (tudo)
         function updateControls() {
-            input.disabled = ts.interactive;
-            send.disabled = busy || ts.interactive;
-            dialog.querySelectorAll('[data-ask-example]').forEach(function (b) { b.disabled = ts.interactive; });
+            input.disabled = ts.verifying;
+            send.disabled = busy || ts.verifying;
+            dialog.querySelectorAll('[data-ask-example]').forEach(function (b) { b.disabled = ts.verifying; });
         }
 
         var WAIT_HTML = '<p class="ask-wait">' + TND.icon('loader-circle', 'ico-sm ask-spin') + 'Procurando no site…</p>';
-        var VERIFY_HTML = '<p class="ask-wait">' + TND.icon('shield-check', 'ico-sm') + 'Confirme que você é uma pessoa no quadro do meio da tela. Depois eu procuro a resposta.</p>';
+        var VERIFY_HTML = '<p class="ask-wait">' + TND.icon('shield-check', 'ico-sm') + 'Confirmando que você é uma pessoa… Depois eu procuro a resposta.</p>';
 
-        // Mostra o cartão do "não sou um robô" no meio do painel (só quando a Cloudflare pede o toque)
+        // Cartão "Confirmando que você é uma pessoa" no meio do painel, com o formulário travado.
+        // Abre junto com o painel (quando ainda não há passe) e fecha sozinho quando a Cloudflare confirma;
+        // assim a caixinha, quando aparece, já está na frente antes de a pessoa começar a digitar.
         function showVerify(open) {
-            ts.interactive = open;
+            ts.verifying = open;
             if (verify) {
                 verify.classList.toggle('is-open', open);
                 verify.setAttribute('aria-hidden', String(!open));
             }
             if (waitingBox) waitingBox.innerHTML = open ? VERIFY_HTML : WAIT_HTML;
             updateControls();
+            if (!open && dialog.open && !busy) setTimeout(function () { input.focus(); }, 30);
         }
 
         function updateFab() { fab.hidden = navigator.onLine === false; }
@@ -195,7 +198,7 @@
         window.addEventListener('online', updateFab);
         window.addEventListener('offline', updateFab);
 
-        /* Turnstile: confere que é uma pessoa. Carrega só quando o assistente abre. */
+        /* Turnstile: confere que é uma pessoa. Carrega só quando a pessoa vai abrir o assistente. */
         function loadTurnstile() {
             if (ts.loading) return ts.loading;
             ts.loading = new Promise(function (resolve, reject) {
@@ -210,39 +213,51 @@
             return ts.loading;
         }
 
+        function verificationFailed() {
+            ts.failed = true;
+            showVerify(false);
+        }
+
         function startTurnstile() {
-            if (!siteKey) { ts.failed = true; return; }
+            if (!siteKey) { verificationFailed(); return; }
             loadTurnstile().then(function (turnstile) {
                 if (ts.widget !== null) return;
                 ts.widget = turnstile.render('#ask-turnstile', {
                     sitekey: siteKey,
-                    appearance: 'interaction-only',
+                    appearance: 'always',
                     language: 'pt-br',
                     'refresh-expired': 'auto',
                     'refresh-timeout': 'auto',
-                    callback: function (token) { ts.token = token; ts.failed = false; showVerify(false); },
+                    callback: function (token) {
+                        ts.token = token;
+                        ts.failed = false;
+                        // Deixa o "Sucesso!" da Cloudflare aparecer um instante antes de fechar
+                        setTimeout(function () { if (ts.token) showVerify(false); }, 400);
+                    },
                     'expired-callback': function () { ts.token = null; },
-                    'before-interactive-callback': function () { showVerify(true); },
-                    'after-interactive-callback': function () { showVerify(false); },
-                    'unsupported-callback': function () { ts.failed = true; showVerify(false); },
-                    'error-callback': function () { ts.failed = true; showVerify(false); }
+                    'unsupported-callback': verificationFailed,
+                    'error-callback': verificationFailed
                 });
-            }, function () { ts.failed = true; ts.loading = null; });
+            }, function () { ts.loading = null; verificationFailed(); });
         }
 
-        // Espera o token. Enquanto o cartão do "não sou um robô" está aberto, espera a pessoa tocar
-        // (até 5 minutos); sem o cartão, até 20 s. Sem token, o backend recusa e aparece "Tentar de novo".
+        // Começa a confirmação já com o cartão na frente (painel aberto sem passe, ou precisa de um token novo)
+        function verifyNow() {
+            if (ts.token) return;
+            ts.failed = false;
+            showVerify(true);
+            if (ts.widget !== null) resetTurnstile();
+            else startTurnstile();
+        }
+
+        // Espera o token (até 5 minutos, o tempo de a pessoa tocar na caixinha).
+        // Sem token, o backend recusa e aparece "Tentar de novo".
         function takeToken() {
             return new Promise(function (resolve) {
                 var started = Date.now();
-                var quiet = 0;
-                var last = started;
                 (function check() {
-                    var now = Date.now();
-                    if (!ts.interactive) quiet += now - last;
-                    last = now;
                     if (ts.token) { var t = ts.token; ts.token = null; resolve(t); return; }
-                    if (ts.failed || quiet > 20000 || now - started > 300000) { showVerify(false); resolve(''); return; }
+                    if (ts.failed || Date.now() - started > 300000) { showVerify(false); resolve(''); return; }
                     setTimeout(check, 200);
                 }());
             });
@@ -315,7 +330,7 @@
             busy = true;
             if (intro) intro.hidden = true;
             append('<p>' + TND.escapeHtml(q) + '</p>', 'ask-question');
-            var box = append(ts.interactive ? VERIFY_HTML : WAIT_HTML, 'ask-answer');
+            var box = append(ts.verifying ? VERIFY_HTML : WAIT_HTML, 'ask-answer');
             waitingBox = box;
             updateControls();
             input.value = '';
@@ -390,18 +405,22 @@
 
         // Um token novo do Turnstile (cada token vale uma vez só)
         function verifiedToken() {
-            if (ts.widget !== null && !ts.token) resetTurnstile();
-            else { ts.failed = false; startTurnstile(); }
+            verifyNow();
             return takeToken();
         }
 
         function open(question) {
             TND.openDialog(dialog);
-            if (!usablePass(pass, Date.now())) startTurnstile();
             if (question) input.value = question;
-            setTimeout(function () { input.focus(); }, 60);
+            // Sem passe: a confirmação começa já, com o cartão na frente (o foco vai para o campo quando ela termina)
+            if (!usablePass(pass, Date.now())) verifyNow();
+            if (!ts.verifying) setTimeout(function () { input.focus(); }, 60);
         }
 
+        // Adianta o carregamento do Turnstile no toque do balão (antes de o painel abrir)
+        fab.addEventListener('pointerdown', function () {
+            if (siteKey && !usablePass(pass, Date.now())) loadTurnstile().catch(function () { /* tenta de novo ao abrir */ ts.loading = null; });
+        });
         fab.addEventListener('click', function () { open(''); });
         document.addEventListener('click', function (e) {
             var opener = e.target.closest('[data-ask-open-with]');

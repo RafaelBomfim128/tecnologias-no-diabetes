@@ -29,6 +29,14 @@ function skipIfOff(ctx) {
     })
 }
 
+// Abre o painel e espera a confirmação automática (sem passe, o cartão aparece e fecha sozinho)
+function openAssistant() {
+    cy.get('[data-cy="ask-open"]').should('be.visible').click()
+    cy.get('#ask-dialog').should('be.visible')
+    cy.get('[data-cy="ask-verify"]').should('not.be.visible')
+    cy.get('[data-cy="ask-input"]').should('not.be.disabled')
+}
+
 describe('Assistente com IA', function () {
     it('responde com o texto, o botão da página e o grupo', function () {
         visitWithFakeTurnstile()
@@ -45,8 +53,7 @@ describe('Assistente com IA', function () {
         }).as('ask')
         cy.intercept('POST', '**/api/assistente/feedback', { ok: true }).as('vote')
 
-        cy.get('[data-cy="ask-open"]').should('be.visible').click()
-        cy.get('#ask-dialog').should('be.visible')
+        openAssistant()
         cy.get('[data-ask-example]').contains('O sensor perdeu o sinal').click()
         cy.wait('@ask')
         cy.get('.ask-question').should('contain', 'O sensor perdeu o sinal')
@@ -69,7 +76,7 @@ describe('Assistente com IA', function () {
             req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma', ...passe })
         }).as('ask')
 
-        cy.get('[data-cy="ask-open"]').click()
+        openAssistant()
         cy.get('[data-cy="ask-input"]').type('como conectar o smart ao xdrip{enter}')
         cy.wait('@ask')
         cy.get('.ask-answer').should('contain', 'Resposta de teste')
@@ -87,38 +94,26 @@ describe('Assistente com IA', function () {
         cy.get('#ask-dialog').should('not.be.visible')
     })
 
-    it('pergunta enviada antes do "não sou um robô" espera o toque, com o cartão no meio e o formulário travado', function () {
+    it('sem passe, a confirmação aparece já ao abrir, no meio, com o formulário travado até confirmar', function () {
         visitWithFakeTurnstile('/', { manual: true })
         skipIfOff(this)
-        const bodies = []
-        cy.intercept('POST', '**/api/assistente', req => {
-            bodies.push(req.body)
-            req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
-        }).as('ask')
+        cy.intercept('POST', '**/api/assistente', { texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' }).as('ask')
 
         cy.get('[data-cy="ask-open"]').click()
-        cy.get('[data-cy="ask-verify"]').should('not.be.visible')
-        cy.get('[data-cy="ask-input"]').type('Olá, como calibrar o sensor?{enter}')
-        cy.get('.ask-answer').should('contain', 'Procurando no site')
-
-        // A Cloudflare pede o toque: o cartão aparece e o formulário trava
-        cy.window().then(win => win.__turnstileOptions['before-interactive-callback']())
-        cy.get('[data-cy="ask-verify"]').should('be.visible').and('contain', 'Confirme que você é uma pessoa')
+        cy.get('[data-cy="ask-verify"]').should('be.visible').and('contain', 'Confirmando que você é uma pessoa')
         cy.get('[data-cy="ask-input"]').should('be.disabled')
         cy.get('[data-cy="ask-send"]').should('be.disabled')
-        cy.get('.ask-answer').should('contain', 'Confirme que você é uma pessoa')
-        cy.wait(16000) // mais do que a espera antiga (15 s): a pergunta não pode ter sido mandada sem a confirmação
-        cy.wrap(bodies).should('have.length', 0)
+        cy.get('[data-ask-example]').first().should('be.disabled')
+        cy.wait(2000) // a Cloudflare pediu o toque: o cartão continua na frente esperando
+        cy.get('[data-cy="ask-verify"]').should('be.visible')
 
-        // A pessoa toca: a pergunta segue sozinha com o token
-        cy.window().then(win => {
-            win.__turnstileOptions['after-interactive-callback']()
-            win.__turnstileOptions.callback('token-tocado')
-        })
-        cy.wait('@ask').its('request.body.token').should('equal', 'token-tocado')
+        // A pessoa toca: o cartão fecha e o campo fica pronto para digitar
+        cy.window().then(win => win.__turnstileOptions.callback('token-tocado'))
         cy.get('[data-cy="ask-verify"]').should('not.be.visible')
+        cy.get('[data-cy="ask-input"]').should('not.be.disabled').and('have.focus')
+        cy.get('[data-cy="ask-input"]').type('como calibrar o sensor{enter}')
+        cy.wait('@ask').its('request.body.token').should('equal', 'token-tocado')
         cy.get('.ask-answer').should('contain', 'Resposta de teste')
-        cy.get('[data-cy="ask-input"]').should('not.be.disabled')
     })
 
     it('"Tentar de novo" manda a mesma pergunta sem digitar de novo', function () {
@@ -130,7 +125,7 @@ describe('Assistente com IA', function () {
             if (calls === 1) req.reply({ statusCode: 403, body: { error: 'verificacao', motivo: 'reprovado' } })
             else req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
         }).as('ask')
-        cy.get('[data-cy="ask-open"]').click()
+        openAssistant()
         cy.get('[data-cy="ask-input"]').type('como calibrar o sensor{enter}')
         cy.get('[data-cy="ask-retry"]').should('be.visible').click()
         cy.get('.ask-answer').should('contain', 'Resposta de teste')
@@ -148,6 +143,8 @@ describe('Assistente com IA', function () {
             else req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
         }).as('ask')
         cy.get('[data-cy="ask-open"]').click()
+        cy.get('[data-cy="ask-verify"]').should('not.be.visible')
+        cy.window().its('__turnstileChecks').should('equal', 0)
         cy.get('[data-cy="ask-input"]').type('como calibrar o sensor{enter}')
         cy.get('.ask-answer').should('contain', 'Resposta de teste')
         cy.wrap(bodies).should('have.length', 2).then(() => {
@@ -161,7 +158,7 @@ describe('Assistente com IA', function () {
         visitWithFakeTurnstile()
         skipIfOff(this)
         cy.intercept('POST', '**/api/assistente', { statusCode: 503, body: { error: 'indisponivel' } }).as('ask')
-        cy.get('[data-cy="ask-open"]').click()
+        openAssistant()
         cy.get('[data-cy="ask-input"]').type('como calibrar o sensor{enter}')
         cy.wait('@ask')
         cy.get('.ask-answer--error').should('contain', 'fora do ar')
@@ -174,7 +171,7 @@ describe('Assistente com IA', function () {
         visitWithFakeTurnstile()
         skipIfOff(this)
         cy.intercept('POST', '**/api/assistente', { forceNetworkError: true }).as('ask')
-        cy.get('[data-cy="ask-open"]').click()
+        openAssistant()
         cy.get('[data-cy="ask-input"]').type('onde baixo o xdrip{enter}')
         cy.get('.ask-answer--error').should('contain', 'internet')
         cy.get('[data-cy="ask-send"]').should('not.be.disabled')
