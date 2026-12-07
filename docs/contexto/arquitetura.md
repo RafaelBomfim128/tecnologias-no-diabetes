@@ -23,7 +23,7 @@ O site é estático: um script Node lê a planilha do Google, monta as páginas 
 | `src/config/` | `constants.js` (caminhos e variáveis), `pages.js` (lista de páginas e os dados de cada uma), `categories.json` (categorias padrão), `tools.json` (ferramentas), `labels.json`, `group-images.json` |
 | `src/formatters/` | Transformam as linhas da planilha em objetos (Downloads, Tutoriais, FAQ, Grupos, Avisos, Quiz, redirecionamentos) |
 | `src/services/` | `catalog.js` (junta apps, tutoriais, dúvidas e ferramentas por categoria; índice de busca), `sheetCategories.js` (aplica a aba Categorias), `sheetUpdater.js` (grava na planilha), `faqFeedback.js` (lê os votos do FAQ no backend) |
-| `src/generators/` | Arquivos gerados: imagens, miniaturas de PDF, `_redirects`, quiz criptografado, `search-index.json`, `sitemap.xml`, `robots.txt`, `sw.js`, cópia de `public/` |
+| `src/generators/` | Arquivos gerados: imagens, miniaturas de PDF, `_redirects`, quiz criptografado, `search-index.json`, `assistente-corpus.json` (conteúdo do assistente com IA), `sitemap.xml`, `robots.txt`, `sw.js`, cópia de `public/` |
 | `src/templates/` | Modelos Handlebars (`template-*.html`) e partes (`partials/`), `htmlCompiler.js` (renderiza e põe `?v=` nos arquivos) |
 | `src/styles/main.css` | Tailwind + estilos do site (variáveis de cor, tema escuro) |
 | `src/utils/` | Texto rico do FAQ (`richText.js`), links clicáveis (`linkify.js`: endereços, e-mails, 0800 e telefones com DDD; link do WhatsApp mostra o número), caminho curto, leitura da planilha, avisos do build, limpeza de `dist` |
@@ -45,7 +45,7 @@ O site é estático: um script Node lê a planilha do Google, monta as páginas 
 7. **Grava na planilha** (exceto em `read_only` e offline): Downloads E e Tutoriais F ("Novo link"), FAQ L (endereço da dúvida) e FAQ M (votos do "Isso ajudou?", se houver `FAQ_FEEDBACK_TOKEN`).
 8. Baixa as imagens das categorias e dos prints do FAQ (Google Drive → WebP), com cópia em `.cache/img`.
 9. Gera as miniaturas dos PDFs (ficam em `public/img/thumbnails`, no git), junta os arquivos com os créditos e os links de `src/config/materials.json` (`src/services/materials.js`) e copia `public/` para `dist/`.
-10. Renderiza as páginas de `pages.js`, o `search-index.json`, o `sitemap.xml`, o `robots.txt` e o `sw.js`.
+10. Renderiza as páginas de `pages.js`, o `search-index.json`, o `sitemap.xml`, o `robots.txt`, o `assistente-corpus.json` e o `sw.js`.
 11. Grava os "Avisos da última publicação" na aba Publicar (A11 em diante).
 
 Modos: `NODE_ENV=read_only` (não grava na planilha), `SHEETS_SOURCE=cache` (lê `.cache/sheets`, sem internet), `SHEETS_CACHE_WRITE=true` (guarda a cópia).

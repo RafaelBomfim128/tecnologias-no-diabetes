@@ -1,0 +1,336 @@
+/* Assistente com IA ("Pergunte ao TnD"): balão em todas as páginas quando está ligado.
+   A pergunta vai para o backend (POST /api/assistente), que procura nas páginas do site e
+   responde com texto fixo, com IA ou só com links. Nada fica guardado no aparelho.
+   Usado no navegador (window.TNDAssistant + balão) e nos testes (require). */
+(function (root, factory) {
+    var api = factory();
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else {
+        root.TNDAssistant = api;
+        api.start();
+    }
+}(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    var SITE = 'https://tecnologiasnodiabetes.com.br/';
+    var MIN = 3;
+    var MAX = 300;
+    var TIMEOUT_MS = 45000;
+    var TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tndTurnstileReady';
+    var URL_RE = /https?:\/\/[^\s<>"')\]]+[^\s<>"')\].,;:!?]/g;
+
+    function escapeHtml(text) {
+        return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    // Endereço do site vira caminho relativo: funciona igual no site, nas prévias e na máquina
+    function siteHref(url) {
+        var u = String(url || '');
+        return u.indexOf(SITE) === 0 ? (u.slice(SITE.length) || 'index.html') : u;
+    }
+
+    function isSite(url) {
+        return String(url || '').indexOf(SITE) === 0;
+    }
+
+    function linkHtml(url, titles) {
+        var label = titles[url] || (isSite(url) ? 'esta página do site' : url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]);
+        var external = !isSite(url);
+        return '<a href="' + escapeHtml(siteHref(url)) + '"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' + escapeHtml(label) + '</a>';
+    }
+
+    // Negrito (**texto**) e links, sobre o texto já escapado
+    function inline(line, titles) {
+        var parts = [];
+        var last = 0;
+        String(line).replace(URL_RE, function (url, offset) {
+            parts.push(escapeHtml(line.slice(last, offset)));
+            parts.push(linkHtml(url, titles));
+            last = offset + url.length;
+            return url;
+        });
+        parts.push(escapeHtml(line.slice(last)));
+        return parts.join('').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    }
+
+    // Texto da resposta (com quebras de linha, listas e links) em HTML seguro.
+    // A linha "Veja: <link>" sai quando o link já aparece como botão; a do grupo, quando o grupo aparece no cartão.
+    function formatAnswer(text, links, group) {
+        var titles = {};
+        var buttons = {};
+        (links || []).forEach(function (l) { titles[l.url] = l.titulo; buttons[l.url] = true; });
+        if (group) titles[group.url] = group.titulo;
+
+        var html = [];
+        var list = null;
+        var paragraph = [];
+        function closeParagraph() {
+            if (paragraph.length) html.push('<p>' + paragraph.join('<br>') + '</p>');
+            paragraph = [];
+        }
+        function closeList() {
+            if (list) html.push('<' + list.tag + '>' + list.items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</' + list.tag + '>');
+            list = null;
+        }
+
+        String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (raw) {
+            var line = raw.trim();
+            var urls = line.match(URL_RE) || [];
+            var onlyLink = /^(veja|fonte|link)s?\s*:?\s*$/i.test(line.replace(URL_RE, '').trim());
+            if (urls.length && onlyLink && urls.every(function (u) { return buttons[u]; })) return;
+            if (group && /^n[aã]o resolveu/i.test(line) && line.indexOf(group.url) !== -1) return;
+
+            if (!line) { closeParagraph(); closeList(); return; }
+            var bullet = line.match(/^[-*•]\s+(.*)$/);
+            var step = line.match(/^\d{1,2}[.)]\s+(.*)$/);
+            if (bullet || step) {
+                closeParagraph();
+                var tag = step ? 'ol' : 'ul';
+                if (!list || list.tag !== tag) { closeList(); list = { tag: tag, items: [] }; }
+                list.items.push(inline((bullet || step)[1], titles));
+                return;
+            }
+            closeList();
+            paragraph.push(inline(line, titles));
+        });
+        closeParagraph();
+        closeList();
+        return html.join('');
+    }
+
+    // Mensagem para cada erro da API (status HTTP; 0 = sem internet ou demorou demais)
+    function errorMessage(status, body) {
+        if (status === 400) return { text: 'Escreva a pergunta com 3 a 300 letras.', search: false };
+        if (status === 429) return { text: 'Muitas perguntas seguidas. Espere alguns minutos ou procure na busca do site.', search: true };
+        if (status === 403 && body && body.error === 'verificacao') return { text: 'Não consegui confirmar que a pergunta veio de uma pessoa. Tente de novo.', search: false, retry: true };
+        if (status === 503) return { text: 'O assistente está fora do ar agora. Procure na busca do site.', search: true };
+        if (status === 0) return { text: 'Não consegui falar com o assistente. Confira a internet ou procure na busca do site.', search: true };
+        return { text: 'Algo deu errado. Tente de novo daqui a pouco ou procure na busca do site.', search: true };
+    }
+
+    function validQuestion(text) {
+        var t = String(text || '').replace(/\s+/g, ' ').trim();
+        return t.length >= MIN && t.length <= MAX ? t : null;
+    }
+
+    /* ---------------- Navegador ---------------- */
+    function start() {
+        if (typeof document === 'undefined') return;
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+        else setup();
+    }
+
+    function setup() {
+        var TND = window.TND;
+        var env = window.env || {};
+        var fab = document.querySelector('[data-ask-open]');
+        var dialog = document.getElementById('ask-dialog');
+        if (!TND || !fab || !dialog || !env.API_BASE_URL) return;
+
+        var base = env.API_BASE_URL;
+        var key = String(env.API_KEY || '').replace(/&quot;/g, '');
+        var siteKey = env.ASSISTENTE_SITEKEY || '';
+        var log = document.getElementById('ask-log');
+        var form = dialog.querySelector('[data-ask-form]');
+        var input = document.getElementById('ask-input');
+        var send = dialog.querySelector('.ask-send');
+        var hint = dialog.querySelector('[data-ask-hint]');
+        var intro = dialog.querySelector('[data-ask-intro]');
+        var busy = false;
+        var ts = { widget: null, token: null, failed: false, loading: null };
+
+        function updateFab() { fab.hidden = navigator.onLine === false; }
+        updateFab();
+        window.addEventListener('online', updateFab);
+        window.addEventListener('offline', updateFab);
+
+        /* Turnstile: confere que é uma pessoa. Carrega só quando o assistente abre. */
+        function loadTurnstile() {
+            if (ts.loading) return ts.loading;
+            ts.loading = new Promise(function (resolve, reject) {
+                if (window.turnstile) { resolve(window.turnstile); return; }
+                window.tndTurnstileReady = function () { resolve(window.turnstile); };
+                var s = document.createElement('script');
+                s.src = TURNSTILE_URL;
+                s.async = true;
+                s.onerror = function () { reject(new Error('turnstile')); };
+                document.head.appendChild(s);
+            });
+            return ts.loading;
+        }
+
+        function startTurnstile() {
+            if (!siteKey) { ts.failed = true; return; }
+            loadTurnstile().then(function (turnstile) {
+                if (ts.widget !== null) return;
+                ts.widget = turnstile.render('#ask-turnstile', {
+                    sitekey: siteKey,
+                    appearance: 'interaction-only',
+                    language: 'pt-br',
+                    'refresh-expired': 'auto',
+                    callback: function (token) { ts.token = token; ts.failed = false; },
+                    'expired-callback': function () { ts.token = null; },
+                    'error-callback': function () { ts.failed = true; }
+                });
+            }, function () { ts.failed = true; });
+        }
+
+        // Espera o token (até 15 s). Sem token, o backend recusa e a pessoa pode tentar de novo.
+        function takeToken() {
+            return new Promise(function (resolve) {
+                var started = Date.now();
+                (function check() {
+                    if (ts.token) { var t = ts.token; ts.token = null; resolve(t); return; }
+                    if (ts.failed || Date.now() - started > 15000) { resolve(''); return; }
+                    setTimeout(check, 200);
+                }());
+            });
+        }
+
+        function resetTurnstile() {
+            ts.token = null;
+            if (window.turnstile && ts.widget !== null) {
+                try { window.turnstile.reset(ts.widget); } catch (e) { /* recomeça na próxima abertura */ }
+            }
+        }
+
+        /* Conversa (só nesta página; cada pergunta é independente) */
+        function append(html, cls) {
+            var el = document.createElement('div');
+            el.className = cls;
+            el.innerHTML = html;
+            log.appendChild(el);
+            el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            return el;
+        }
+
+        function searchButton(question) {
+            return '<button type="button" class="act act-soft ask-search" data-ask-search="' + TND.escapeHtml(question) + '">' +
+                TND.icon('search', 'ico-sm') + '<span>Buscar no site</span></button>';
+        }
+
+        function renderAnswer(box, data, question) {
+            var html = '<div class="ask-answer__text">' + formatAnswer(data.texto, data.links, data.grupo) + '</div>';
+            if (data.links && data.links.length) {
+                html += '<ul class="rows ask-links">' + data.links.map(function (l) {
+                    return '<li><a class="row" href="' + TND.escapeHtml(siteHref(l.url)) + '"><span class="row__icon">' + TND.icon('file-text') + '</span>' +
+                        '<span class="row__text"><span class="row__title">' + TND.escapeHtml(l.titulo) + '</span><span class="row__desc">Abrir no site</span></span>' +
+                        TND.icon('chevron-right', 'row__end') + '</a></li>';
+                }).join('') + '</ul>';
+            }
+            if (data.grupo) {
+                html += '<a class="wa-card ask-group" href="' + TND.escapeHtml(siteHref(data.grupo.url)) + '" target="_blank" rel="noopener">' +
+                    '<span class="wa-card__icon">' + TND.icon('message-circle') + '</span><span class="wa-card__text">' +
+                    '<span class="wa-card__title">Não resolveu? Pergunte no grupo ' + TND.escapeHtml(data.grupo.titulo) + '</span>' +
+                    '<span class="wa-card__desc">Outras famílias e os admins ajudam no WhatsApp.</span></span></a>';
+            }
+            if (data.origem === 'guiado') html += searchButton(question);
+            html += '<div class="ask-vote" data-ask-vote><span>Isso ajudou?</span>' +
+                '<button type="button" class="act act-soft" data-ask-helpful="1">' + TND.icon('thumbs-up', 'ico-sm') + 'Sim</button>' +
+                '<button type="button" class="act act-soft" data-ask-helpful="0">' + TND.icon('thumbs-down', 'ico-sm') + 'Não</button></div>';
+            box.className = 'ask-answer';
+            box.innerHTML = html;
+        }
+
+        function renderError(box, status, body, question) {
+            var e = errorMessage(status, body);
+            box.className = 'ask-answer ask-answer--error';
+            box.innerHTML = '<p>' + TND.escapeHtml(e.text) + '</p>' + (e.search ? searchButton(question) : '');
+        }
+
+        function ask(question) {
+            if (busy) return;
+            var q = validQuestion(question);
+            if (!q) {
+                hint.textContent = 'Escreva a pergunta com 3 a 300 letras.';
+                hint.hidden = false;
+                return;
+            }
+            hint.hidden = true;
+            busy = true;
+            send.disabled = true;
+            if (intro) intro.hidden = true;
+            append('<p>' + TND.escapeHtml(q) + '</p>', 'ask-question');
+            var box = append('<p class="ask-wait">' + TND.icon('loader-circle', 'ico-sm ask-spin') + 'Procurando no site…</p>', 'ask-answer');
+            input.value = '';
+
+            takeToken().then(function (token) {
+                var controller = typeof AbortController === 'function' ? new AbortController() : null;
+                var timer = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
+                return fetch(base + '/api/assistente', {
+                    method: 'POST',
+                    headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pergunta: q, token: token }),
+                    signal: controller ? controller.signal : undefined
+                }).then(function (r) {
+                    clearTimeout(timer);
+                    return r.json().catch(function () { return null; }).then(function (body) {
+                        if (r.ok && body && body.texto) renderAnswer(box, body, q);
+                        else renderError(box, r.status, body, q);
+                    });
+                }, function () {
+                    clearTimeout(timer);
+                    renderError(box, 0, null, q);
+                });
+            }).then(function () {
+                busy = false;
+                send.disabled = false;
+                resetTurnstile();
+                box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            });
+        }
+
+        function open(question) {
+            TND.openDialog(dialog);
+            startTurnstile();
+            if (question) input.value = question;
+            setTimeout(function () { input.focus(); }, 60);
+        }
+
+        fab.addEventListener('click', function () { open(''); });
+        document.addEventListener('click', function (e) {
+            var opener = e.target.closest('[data-ask-open-with]');
+            if (opener) { e.preventDefault(); open(opener.getAttribute('data-ask-open-with')); }
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            ask(input.value);
+        });
+        // Enter envia; Shift+Enter quebra a linha
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input.value); }
+        });
+
+        dialog.addEventListener('click', function (e) {
+            var example = e.target.closest('[data-ask-example]');
+            if (example) { ask(example.textContent); return; }
+
+            var search = e.target.closest('[data-ask-search]');
+            if (search) { TND.openSearchFrom(dialog, search.getAttribute('data-ask-search')); return; }
+
+            var vote = e.target.closest('[data-ask-helpful]');
+            if (vote) {
+                var box = vote.closest('[data-ask-vote]');
+                var helpful = vote.getAttribute('data-ask-helpful') === '1';
+                box.innerHTML = '<span>' + (helpful ? 'Obrigado pelo retorno!' : 'Obrigado pelo retorno. Se a dúvida continuar, pergunte no grupo do WhatsApp.') + '</span>';
+                fetch(base + '/api/assistente/feedback', {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ajudou: helpful })
+                }).catch(function () { /* sem conexão: o agradecimento já apareceu */ });
+            }
+        });
+    }
+
+    return {
+        start: start,
+        formatAnswer: formatAnswer,
+        errorMessage: errorMessage,
+        siteHref: siteHref,
+        validQuestion: validQuestion
+    };
+}));

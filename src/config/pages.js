@@ -11,6 +11,20 @@ const WARRANTY = require('../../public/js/warranty-message');
 // Foto própria para grupos que dividem a mesma categoria (ex.: as bombas MiniMed 780G e Medtrum,
 // que ficam em "Bombas"). A chave é o link curto do grupo sem o "grupo-" (coluna F da aba Grupos).
 const GROUP_IMAGES = require('./group-images.json');
+const ASSISTENTE = require('./assistente.json');
+
+// Chave pública de teste do Turnstile (a Cloudflare sempre aprova): só para testar na máquina
+const TURNSTILE_TESTE = '1x00000000000000000000AA';
+
+// Assistente com IA: ligado em src/config/assistente.json (ou ASSISTENTE_ATIVO=1 para testar na máquina)
+function assistantSettings(settings = ASSISTENTE, env = process.env) {
+    const forced = env.ASSISTENTE_ATIVO === '1';
+    const siteKey = String(settings.turnstileSiteKey || '').trim() || (forced ? TURNSTILE_TESTE : '');
+    if (settings.ativo && !siteKey) {
+        addWarning('Assistente com IA: está ligado em src/config/assistente.json, mas sem a chave do Turnstile. O balão não aparece até a chave ser preenchida.');
+    }
+    return { ativo: Boolean((settings.ativo || forced) && siteKey), siteKey };
+}
 
 function groupMeta(group) {
     const meta = getCategoryMeta(group.category);
@@ -204,7 +218,7 @@ module.exports = function buildPages({
     mostRecentNotificationId
 }) {
     const pages = [];
-    const common = { apiBaseUrl, apiKey, mostRecentNotificationId };
+    const common = { apiBaseUrl, apiKey, mostRecentNotificationId, assistente: assistantSettings() };
 
     const downloads = enrichDownloads(downloadsFormatted);
     const catalog = buildTutorialCatalog(tutorialsFormatted);
@@ -357,6 +371,7 @@ module.exports = function buildPages({
             relatedLinks: resolveRelated(item.related, downloads, catalog),
             group: group ? {
                 href: group.link,
+                shortPath: group.shortPath,
                 title: firstCat && group !== generalGroup ? `Pergunte no grupo do ${firstCat.title}` : 'Pergunte no grupo geral',
                 desc: 'Não resolveu? Outras famílias e os admins ajudam no WhatsApp.'
             } : null
@@ -580,3 +595,4 @@ module.exports = function buildPages({
 };
 
 module.exports.pageTitleFor = pageTitleFor;
+module.exports.assistantSettings = assistantSettings;

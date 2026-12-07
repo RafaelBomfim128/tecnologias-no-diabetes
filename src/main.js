@@ -21,10 +21,11 @@ const { downloadFaqImages } = require('./generators/faqImages');
 const generateSitemap = require('./generators/generateSitemap');
 const generateRedirects = require('./generators/generateRedirects');
 const generateSearchIndex = require('./generators/generateSearchIndex');
+const { generateAssistantCorpus } = require('./generators/generateAssistantCorpus');
 const { generateAllThumbnails } = require('./generators/thumbnailGenerator');
 const { mergeMaterials, pendingCredits, materialRedirects } = require('./services/materials');
 const { copyStatic } = require('./generators/copyStatic');
-const { enrichDownloads, buildTutorialCatalog, buildSearchIndex } = require('./services/catalog');
+const { enrichDownloads, buildTutorialCatalog, buildSearchIndex, tools } = require('./services/catalog');
 const buildPages = require('./config/pages');
 const { renderToFile } = require('./templates/htmlCompiler');
 
@@ -119,9 +120,11 @@ async function main() {
     copyStatic();
     const mostRecentNotificationId = notificationsFormatted[0]?.id || '';
 
+    const downloadsEnriched = enrichDownloads(downloadsFormatted);
+    const tutorialCatalog = buildTutorialCatalog(tutorialsFormatted);
     generateSearchIndex(buildSearchIndex({
-        downloads: enrichDownloads(downloadsFormatted),
-        tutorialCatalog: buildTutorialCatalog(tutorialsFormatted),
+        downloads: downloadsEnriched,
+        tutorialCatalog,
         faq: faqFormatted,
         pdfDataToHtml,
         groups: groupsFormatted
@@ -144,6 +147,17 @@ async function main() {
         renderToFile(page.template, page.output, page.data);
     }
     generateSitemap(pages.map(page => page.output));
+
+    // Conteúdo do assistente com IA: as dúvidas já montadas para a página do FAQ ("Ver também" e grupo resolvidos)
+    const faqPage = pages.find(page => page.output === 'faq.html');
+    generateAssistantCorpus({
+        faqItems: faqPage ? faqPage.data.questionAnswer : [],
+        downloads: downloadsEnriched,
+        tutorialCatalog,
+        tools,
+        pdfDataToHtml,
+        groups: groupsFormatted
+    });
 
     generateServiceWorker();
 

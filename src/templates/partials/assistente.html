@@ -1,0 +1,42 @@
+{{!-- Assistente com IA ("Pergunte ao TnD"). Só aparece quando está ligado em src/config/assistente.json.
+     Script: public/js/assistente.js. Backend: POST /api/assistente (repositório tecnologias-no-diabetes-back). --}}
+<button type="button" class="ask-fab" data-ask-open hidden aria-haspopup="dialog" data-cy="ask-open">
+    {{icon "sparkles"}}<span>Pergunte ao TnD</span>
+</button>
+
+<dialog class="ask-dlg" id="ask-dialog" aria-labelledby="ask-title">
+    <div class="ask-dlg__bar">
+        <button type="button" class="icon-btn" data-close aria-label="Fechar o assistente">{{icon "chevron-left"}}</button>
+        <h2 class="ask-dlg__title" id="ask-title">{{icon "sparkles" "ico-sm"}}Pergunte ao TnD</h2>
+    </div>
+
+    <div class="ask-dlg__body" id="ask-log" aria-live="polite">
+        <div class="ask-intro" data-ask-intro>
+            <p class="ask-intro__text">Escreva sua dúvida sobre sensores, apps, celular, relógio ou Nightscout. Eu procuro a resposta nas páginas do site.</p>
+            <p class="ask-intro__label">Exemplos</p>
+            <div class="ask-examples">
+                <button type="button" class="chip" data-ask-example>Como acompanhar meu filho no meu celular?</button>
+                <button type="button" class="chip" data-ask-example>O sensor perdeu o sinal</button>
+                <button type="button" class="chip" data-ask-example>Onde baixo o xDrip?</button>
+            </div>
+            <div class="callout callout--warn ask-notice">
+                <p>As respostas tratam da tecnologia. Decisões sobre o tratamento são com a equipe de saúde. <strong>Em emergência, ligue 192.</strong></p>
+            </div>
+            <p class="ask-intro__small">As respostas são feitas por inteligência artificial a partir do site e podem ter erros: confira na página indicada. Não escreva nomes, telefones ou dados de saúde de ninguém.</p>
+        </div>
+    </div>
+
+    <form class="ask-form" data-ask-form action="javascript:void(0)">
+        <div class="ask-turnstile" id="ask-turnstile"></div>
+        <div class="ask-form__row">
+            <label class="sr-only" for="ask-input">Sua pergunta</label>
+            <textarea id="ask-input" class="ask-input" rows="2" maxlength="300" placeholder="Escreva sua pergunta" enterkeyhint="send" data-cy="ask-input"></textarea>
+            <button type="submit" class="act act-primary ask-send" aria-label="Enviar a pergunta" data-cy="ask-send">{{icon "send"}}</button>
+        </div>
+        <p class="ask-form__hint" data-ask-hint hidden></p>
+    </form>
+</dialog>
+<script>
+    window.env = Object.assign(window.env || {}, { ASSISTENTE_SITEKEY: "{{assistente.siteKey}}" });
+</script>
+<script src="./js/assistente.js" defer></script>

@@ -1,0 +1,5 @@
+{
+    "_como_usar": "Assistente com IA (Pergunte ao TnD). ativo: true mostra o balão em todas as páginas. turnstileSiteKey: chave PÚBLICA (Site Key) do widget do Turnstile na Cloudflare; a chave secreta fica só no Northflank. Para testar na máquina sem mexer aqui: ASSISTENTE_ATIVO=1 (usa a chave de teste da Cloudflare).",
+    "ativo": false,
+    "turnstileSiteKey": "0x4AAAAAAGjn_q5f9IAf2UeJ"
+}

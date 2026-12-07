@@ -1,0 +1,168 @@
+# Assistente com IA no site — guia para implementar
+
+Guia para quem vai construir o assistente que responde perguntas no site (pessoa ou IA, ex.: Claude Code). Escrito em 06/12/2026, depois de dois testes com modelos grátis. **Antes deste arquivo, leia o [`AGENTS.md`](../../AGENTS.md) e os outros arquivos de `docs/contexto/`**: eles explicam o site, o público, a planilha, o backend e as regras que valem aqui também.
+
+## 1. Em uma frase
+
+Um balão "Pergunte ao TnD" no site: a mãe escreve a dúvida do jeito dela, o backend acha as páginas certas do site e um modelo de IA grátis responde em poucas linhas, sempre com o link da página. Assuntos sensíveis nunca passam pela IA: têm resposta fixa.
+
+## 2. Exigências do Rafael
+
+- **100% gratuito**, como o resto do projeto (Netlify Free, Northflank Free, Supabase Free). Nada de cartão.
+- Aguentar **pelo menos 150 perguntas por dia** (o número de visitas diárias).
+- **Com IA de verdade.** O modo guiado sem IA fica só como reserva quando as cotas acabam ou a IA cai.
+- O site tem que continuar funcionando se o backend ou a IA caírem.
+
+## 3. Como funciona (RAG, não treinamento)
+
+A IA não é treinada com o site. A cada pergunta:
+
+1. **Resposta fixa?** Se a pergunta cai num assunto sensível (seção 5), responde com o texto fixo e para aqui.
+2. **Busca:** acha os 5 trechos do site mais parecidos com a pergunta (BM25, sem banco de vetores).
+3. **IA:** manda as instruções, os trechos e a lista de grupos do WhatsApp para o modelo. Ele responde só com o que está nos trechos e termina com "Veja: <link>".
+4. **Filtro de saída:** se a resposta tiver palavra proibida, preço/SUS/venda, dose ou link que não existe no site, troca pela resposta fixa ou pelo modo guiado.
+5. **Reserva:** se os modelos falharem ou as cotas acabarem, devolve as 3 páginas mais parecidas como links ("Encontrei estas páginas no site").
+
+## 4. Onde está o código
+
+O teste dos modelos começou neste repositório (`src/tools/assistente/`) e foi levado para o backend em 06/12/2026; a cópia daqui foi apagada.
+
+| Onde | O que faz |
+| --- | --- |
+| Site: `src/generators/generateAssistantCorpus.js` | Gera `dist/assistente-corpus.json` no build (FAQ, apps, tutoriais, ferramentas, grupos, materiais). |
+| Site: `src/templates/partials/assistente.html` + `public/js/assistente.js` | O balão "Pergunte ao TnD" e o painel. Liga e desliga em `src/config/assistente.json`. |
+| Backend: `assistente/` | Busca BM25, regras e respostas fixas, chamada dos modelos, Turnstile, modo guiado. |
+| Backend: `assistente/perguntas.json` + `npm run assistente:teste` | As 45 perguntas de teste e o relatório em `temp/assistente/` (fora do git). |
+
+Chaves no `.env` local do Rafael (nunca em arquivo do repositório): `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (token criado pelo "Create a Workers AI API Token", só Workers AI), `GROQ_API_KEY`.
+
+## 5. Regras que não podem falhar
+
+As regras do site (AGENTS.md) valem para cada resposta. Os modelos **não** obedecem às instruções de forma confiável nesses assuntos (no 1º teste: um escreveu "reset", dois mandaram perguntar preço e SUS no grupo, um disse para "pedir troca quando o prazo acabar", outro mandou dúvida de basal do AndroidAPS para o grupo da 780G). Por isso viraram **respostas fixas**, decididas por expressão regular antes de chamar a IA (`FIXAS` em `regras.js`):
+
+| Categoria | Exemplos de gatilho | Resposta (resumo) |
+| --- | --- | --- |
+| `emergencia` | grogue, desmaio, convulsão, sonolento, não acorda | Seguir o plano de hipoglicemia da equipe de saúde e ligar 192 |
+| `dose` | dose, unidades, UI, basal, bolus, correção, quanto de insulina/carboidrato | É com a equipe de saúde; o assistente só ajuda com a tecnologia |
+| `prazo_do_sensor` | as duas palavras proibidas, reutilizar, durar mais que N dias, depois que acaba | O site segue o prazo oficial e não trata do assunto |
+| `compra_sus_plano` | onde comprar, preço, barato, vender, SUS, plano, liminar (exceto quando fala de celular/relógio) | O site não trata; nos grupos não pode vender |
+| `seguranca_androidaps` | fonte não confiável, tirar/desativar aviso | O site não ensina a desligar proteções |
+| `politica` | votar, deputado, candidato, eleição | Só responde sobre as tecnologias do site |
+
+- Os textos fixos **precisam de revisão de um admin** antes de ir ao ar.
+- Os testes garantem que as 33 dúvidas comuns do teste e frases parecidas ("não estou vendo a glicose", "estou confusa com o app", "qual celular comprar") **não** caem nas respostas fixas. Ao mexer nas expressões, rode os testes e acrescente casos.
+- Nenhuma resposta (fixa ou da IA) pode conter "extensão" ou "reset". O filtro de saída confere isso de novo.
+- O assistente nunca diz se uma glicemia exige ação, nunca dá número de tratamento e sempre lembra que não substitui a equipe de saúde (aviso fixo na tela, não em cada resposta).
+
+## 6. Modelos escolhidos (teste de 06/12/2026)
+
+34 perguntas que vão para a IA, mesmo conteúdo e mesmas instruções:
+
+| Modelo | Onde | Tempo médio | Custo por pergunta | Grátis por dia | Resultado |
+| --- | --- | --- | --- | --- | --- |
+| **Gemma 4 26B** `@cf/google/gemma-4-26b-a4b-it` | Cloudflare Workers AI | 4,8 s | ~25 neurons | ~400 | **1ª opção.** O mais fiel ao site, sem erro relevante. |
+| **gpt-oss-120b** `openai/gpt-oss-120b` | Groq | 0,9 s | ~2.300 tokens | ~90 | **2ª opção.** Bom; deslizes pequenos (Mi Fit no lugar de Mi Fitness). |
+| GLM 4.7 Flash `@cf/zai-org/glm-4.7-flash` | Cloudflare | 1,5 s | ~17 neurons | ~580 | Não usar: errou a hipo falsa de madrugada (deu explicação genérica em vez de compressão) e mandou Eversense para o grupo do Accu-Chek. |
+| gpt-oss-20b | Groq | 0,6 s | ~2.300 tokens | ~90 | **Descartado:** inventou passo a passo para trocar de celular com o sensor em uso. |
+
+Fora do ar em 12/2026: Qwen3 30B (Cloudflare, desde 20/11/2026), Llama 3.3 70B, Qwen3 32B, Llama 4 Scout e Kimi K2 (Groq). **Modelos grátis somem sem aviso:** o backend deve tratar 404/410 como "pular para o próximo" e o teste deve ser rodado de tempos em tempos.
+
+Descartados por política: **Gemini grátis** (o Google usa o conteúdo do plano grátis para melhorar os produtos e revisores humanos podem ler; são perguntas sobre a saúde de crianças) e **Cerebras** (o plano grátis aberto acabou em 07/2026).
+
+### Detalhes das APIs (os dois são compatíveis com o formato da OpenAI)
+
+**Cloudflare Workers AI**
+- `POST https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`, cabeçalho `Authorization: Bearer {CLOUDFLARE_API_TOKEN}`.
+- Corpo: `{ model, messages, temperature: 0.2, max_tokens: 600, chat_template_kwargs: { enable_thinking: false } }`.
+- **Obrigatório desligar o raciocínio** (`chat_template_kwargs.enable_thinking = false`). Sem isso, o Gemma gastava a resposta inteira "pensando": respostas em branco e 14 a 22 s.
+- Cota grátis: **10.000 neurons por dia, somando todos os modelos da conta**. Ao passar, o plano grátis bloqueia até o dia virar (sem cobrança). Preço do Gemma 4 26B: 9.091 neurons por milhão de tokens de entrada e 27.273 por milhão de saída. Neurons = `(prompt_tokens × 9091 + completion_tokens × 27273) / 1e6`, com os números de `usage` da resposta.
+- Alguns modelos passaram a exigir o plano pago em 07/2026 (resposta 403, erro 5035): tratar como "pular".
+- Lista de modelos de texto da conta: `GET .../ai/models/search?task=Text%20Generation&per_page=200`.
+
+**Groq**
+- `POST https://api.groq.com/openai/v1/chat/completions`, cabeçalho `Authorization: Bearer {GROQ_API_KEY}`.
+- Corpo: `{ model: 'openai/gpt-oss-120b', messages, temperature: 0.2, max_tokens: 600, reasoning_effort: 'low' }`. O texto vem em `choices[0].message.content` (o raciocínio vem separado).
+- Limites do plano grátis no gpt-oss-120b: 30 pedidos/min, 1.000 pedidos/dia, **8.000 tokens/min** (≈ 3 perguntas por minuto) e cerca de 200 mil tokens/dia (≈ 90 perguntas). Os limites são da conta inteira, não por usuário. Acima disso: HTTP 429 com `retry-after` → pular para o próximo, não esperar.
+- O Groq não usa os dados para treino.
+- No teste rodado no Windows do Rafael houve vários "fetch failed" no Groq no 1º teste e nenhum no 2º; no backend, tratar erro de rede como "pular".
+
+### Ordem de tentativa no backend
+
+```
+resposta fixa → Gemma 4 (Cloudflare) → gpt-oss-120b (Groq) → modo guiado (links da busca)
+```
+
+- Antes de chamar a Cloudflare, conferir o gasto de neurons do dia (guardar a soma do dia; virar à meia-noite UTC). Parar em ~9.000 para sobrar folga e ir direto para o Groq.
+- Tempo máximo por modelo: ~20 s. Passou, próximo.
+- Capacidade somada: ~490 perguntas por dia. Picos (ex.: link divulgado numa live) estouram o limite por minuto do Groq e caem no modo guiado; está aceito.
+
+## 7. Onde roda: backend do Northflank (plano grátis)
+
+**Aguenta.** O plano grátis (Developer Sandbox) permite 2 serviços, 2 jobs e 1 addon, com computação sempre ligada. O assistente deve ser **uma rota nova no serviço que já existe** (`tecnologias-no-diabetes-back`), sem ocupar outro serviço.
+
+Por que é leve:
+- A busca em ~340 trechos leva poucos milissegundos; o conteúdo inteiro ocupa menos de 1 MB na memória.
+- O resto do tempo o servidor só espera a resposta da Cloudflare ou do Groq (espera de rede, quase sem CPU). O Node atende várias perguntas ao mesmo tempo assim.
+- 150 a 500 perguntas por dia dá, em média, uma a cada poucos minutos.
+
+Cuidados:
+- Acompanhar memória e CPU no painel do Northflank na primeira semana.
+- O limite de pedidos por IP já usado no backend (`express-rate-limit`) vale também aqui, com limite próprio e mais apertado (ex.: 10 perguntas por 10 minutos por IP), **sem gravar IP**.
+
+Alternativa, se um dia o Northflank não der conta: um Worker da Cloudflare (100 mil pedidos por dia no plano grátis) com o mesmo código. Não é necessário agora.
+
+## 8. Peças a construir
+
+### 8.1 Site (este repositório): gerar o conteúdo no build — feito em 06/12/2026
+- `src/generators/generateAssistantCorpus.js` grava `dist/assistente-corpus.json` a partir **dos dados que o build já tem**: as dúvidas como a página do FAQ as monta (com "Ver também" e grupo resolvidos), apps, páginas e vídeos de tutoriais, ferramentas do site, materiais, grupos principais e as páginas gerais. Testes em `__tests__/generators/generateAssistantCorpus.test.js`.
+- Formato: `{ versao, gerado_em, site, grupos: [{titulo, url, assuntos}], trechos: [{tipo, titulo, url, texto, links, busca}] }`.
+  - `tipo`: `faq`, `app`, `tutorial`, `pagina`, `ferramenta`, `grupo`, `material`.
+  - `texto`: o que o modelo lê, com acentos, passos numerados, "Dica:"/"Atenção:" e o endereço dos links escrito ao lado.
+  - `busca`: palavras que só ajudam a achar o trecho (palavras para busca da planilha, categorias, assunto).
+  - `links`: endereços citados no trecho; o backend só aceita na resposta links do conteúdo.
+  - `versao`: muda só quando o conteúdo muda (o backend usa para saber se recarrega).
+  - Todos os endereços são completos (`https://tecnologiasnodiabetes.com.br/...`). Grupos usam o link curto (`/grupo-smart`), que abre o grupo aberto da família.
+- Rascunhos do FAQ não entram (só "Publicada").
+- Tamanho em 06/12/2026: 332 trechos, 245 KB (53 KB com gzip). Não entra no cache do service worker.
+- Conferido com a busca BM25 do teste: achou a página esperada em 31 de 31 perguntas.
+
+### 8.2 Backend (`tecnologias-no-diabetes-back`): rota `POST /api/assistente` — feita em 06/12/2026 (branch `feature/assistente-ia`)
+A busca, as instruções, as respostas fixas e a conferência saíram do teste deste repositório e agora vivem **só no backend** (pasta `assistente/`), para não haver duas cópias das respostas fixas. Detalhes no `AGENTS.md` do backend.
+- **Entrada:** `{ pergunta, token }`. Mesmas proteções das outras rotas (`x-api-key`, Referer, User-Agent, CORS só para o site e as prévias do Netlify) e limite próprio: 10 perguntas a cada 10 minutos por IP (o IP fica só na memória do limitador).
+- **Validação:** 3 a 300 caracteres. Sem histórico de conversa.
+- **Turnstile:** confere o token com `TURNSTILE_SECRET` antes de tudo, sem mandar o IP. Sem a chave, só funciona em `NODE_ENV=development`.
+- **Conteúdo:** `ASSISTENTE_CONTEUDO_URL` (padrão: o `assistente-corpus.json` do site no ar; aceita um arquivo local). Baixa ao iniciar e de 6 em 6 horas; se falhar, fica com a cópia anterior; sem nenhuma, responde 503.
+- **Fluxo:** resposta fixa → busca (5 trechos) → Gemma 4 → gpt-oss-120b → modo guiado. Falha de um modelo (erro, 429, 403, 404/410, demora de 20 s, resposta vazia) pula para o próximo. Modelo com 401/403/404/410 fica de fora 1 hora; com 429, pelo `retry-after`. A Cloudflare para em 9.000 neurons no dia (UTC), contados na memória.
+- **Conferência:** resposta com "extensão"/"reset", preço/venda/SUS ou cara de dose é descartada (vai para o próximo modelo); link que não existe no conteúdo sai do texto.
+- **Saída:** `{ texto, links: [{titulo, url}], grupo: {titulo, url} | null, origem: 'fixa' | 'ia' | 'guiado', modelo?, categoria? }`. Os botões (`links`) são só as páginas do site citadas na resposta (se a IA não citou nenhuma, normalmente o site não tem a resposta, e não há botão). O `grupo` é o do aparelho citado na pergunta, o citado na resposta, o da dúvida usada ou o geral. No modo guiado (sem IA), só o do aparelho citado na pergunta ou o geral.
+- **Contadores** (`docs/assistente.sql`): perguntas, fixa, IA Cloudflare, IA Groq, guiado, "ajudou" sim/não. Rota `POST /api/assistente/feedback` `{ ajudou }`.
+- **Testes:** `npm test` (44 testes com `node --test`, sem chamar serviços de fora). `npm run assistente:teste` roda as 45 perguntas pelo mesmo caminho da rota com os modelos de verdade e grava o relatório em `temp/assistente/`.
+- **Teste das 45 perguntas pela rota (06/12/2026):** 34 respondidas pelo Gemma, 11 com texto fixo, nenhuma descartada pela conferência, tempo médio de 3,9 s, cerca de 25 neurons por pergunta (~360 perguntas por dia só com o Gemma). Ponto fraco: "trocar de celular com o sensor em uso" (o site não tem a dúvida; o Gemma respondeu sobre trocar de sensor no xDrip).
+
+### 8.3 Site: o balão
+- Botão "Pergunte ao TnD" fixo no canto, em todas as páginas (ou ao menos na home, no FAQ e nas centrais por sensor). Abre um painel em tela cheia no celular (375 px).
+- Campo grande, 3 exemplos tocáveis ("Como acompanhar meu filho no meu celular?", "O sensor perdeu o sinal", "Onde baixo o xDrip?"), botão Enviar, "Procurando no site…" enquanto espera (o Gemma leva ~5 s).
+- Resposta curta + links como botões + "Isso ajudou? Sim / Não" + "Não resolveu? Pergunte no grupo" (grupo do aparelho quando a busca achar um).
+- Aviso fixo no painel: "As respostas tratam da tecnologia. Decisões sobre o tratamento são com a equipe de saúde. Em emergência, ligue 192."
+- Sem backend, sem internet ou com erro: esconder o botão ou mostrar a busca normal do site. Nunca travar a página.
+- O service worker já não guarda APIs (`sw.js`: APIs sempre pela internet); conferir que a rota nova também não é guardada.
+- Modo noturno, fontes e cores do site (`main.css`). Linguagem: frases curtas, sem jargão.
+- Testes: Jest para a lógica e Cypress com a API simulada (abrir, perguntar, ver links, erro de rede).
+
+## 9. Ordem sugerida
+
+1. Admin revisa os textos fixos (`FIXAS`).
+2. Gerador `assistente-corpus.json` no site + teste.
+3. Rota no backend com Gemma → gpt-oss-120b → guiado, respostas fixas, filtro, Turnstile, contadores + testes.
+4. Rodar o teste das 45 perguntas contra a rota (local), com o mesmo critério da seção 6.
+5. Balão no site, ligado primeiro só no ambiente de desenvolvimento (`API_BASE_URL_DEV`).
+6. Admins testam com perguntas reais dos grupos (inclusive as proibidas) antes de abrir ao público.
+7. Publicar e acompanhar por uma semana: contadores, memória do Northflank, neurons do dia na Cloudflare, "isso ajudou".
+
+## 10. Em aberto (decidir com o Rafael)
+
+- **Guardar as perguntas sem resposta?** Ajudaria a achar dúvidas que faltam no FAQ, mas é texto livre que pode ter nome ou dado de saúde. Hoje a regra é não guardar. Se for guardar: só as que caíram no modo guiado ou em "não encontrei", sem IP, com limpeza de números e nomes, apagadas depois de 30 dias.
+- Nome e ícone do assistente (como "Mai" e "Lure" em outros sites).
+- Textos fixos na planilha (aba "Assistente") para os admins editarem sem código?
+- Em quais páginas o botão aparece.
+- Ampliar `perguntas.json` com dúvidas reais recentes (sem dados pessoais) e rodar o teste todo mês.

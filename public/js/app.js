@@ -128,7 +128,8 @@
             if (pendingOpen) {
                 var next = pendingOpen;
                 pendingOpen = null;
-                openDialog(next);
+                if (typeof next === 'function') next();
+                else openDialog(next);
                 return;
             }
             if (pendingNav) {
@@ -517,6 +518,20 @@
         setTimeout(function () { input.focus(); }, 30);
     }
 
+    // Abre a busca a partir de outra folha (ex.: o assistente), fechando a folha antes sem perder o histórico
+    function openSearchFrom(dialog, initial) {
+        if (dialog && dialog.open) {
+            var viaHistory = history.state && history.state.tndDialog === dialog.id;
+            if (viaHistory) {
+                pendingOpen = function () { openSearch(initial); };
+                closeDialog(dialog);
+                return;
+            }
+            closeDialog(dialog);
+        }
+        openSearch(initial);
+    }
+
     function setupSearch() {
         var input = $('#global-search');
         if (!input) return;
@@ -724,6 +739,7 @@
         toast: toast,
         openDialog: openDialog,
         closeDialog: closeDialog,
+        openSearchFrom: openSearchFrom,
         formatNumber: formatNumber,
         env: env
     };

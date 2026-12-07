@@ -87,4 +87,5 @@ Variáveis (`.env`, ver `.env.example`): `GOOGLE_SHEET_ID`, `GOOGLE_CREDENTIALS_
 | [`docs/contexto/conhecimento-tecnico.md`](docs/contexto/conhecimento-tecnico.md) | Sensores, apps, celular mestre e seguidor, Nightscout, AndroidAPS, bombas, glossário |
 | [`docs/contexto/duvidas-da-comunidade.md`](docs/contexto/duvidas-da-comunidade.md) | As dúvidas mais comuns dos grupos e como o FAQ foi montado |
 | [`docs/contexto/decisoes.md`](docs/contexto/decisoes.md) | Decisões tomadas e o porquê, em ordem de data |
+| [`docs/contexto/assistente-ia.md`](docs/contexto/assistente-ia.md) | Assistente com IA (em construção): teste dos modelos grátis, respostas fixas, arquitetura e ordem de implementação |
 | [`docs/apps-script/Codigo.gs`](docs/apps-script/Codigo.gs) | Cópia versionada do Apps Script da planilha |
