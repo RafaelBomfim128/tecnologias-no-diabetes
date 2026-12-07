@@ -132,6 +132,13 @@
         return body;
     }
 
+    // "Isso ajudou?": o número do registro (aleatório, vem do backend) liga o voto à pergunta guardada
+    function voteBody(helpful, record) {
+        var body = { ajudou: helpful };
+        if (typeof record === 'string' && /^[0-9a-f-]{36}$/i.test(record)) body.registro = record;
+        return body;
+    }
+
     // O passe só é usado se ainda faltar mais de 1 minuto para vencer
     var PASS_KEY = 'tnd-assistente-passe';
     var PASS_MARGIN_MS = 60000;
@@ -302,7 +309,8 @@
                     '<span class="wa-card__desc">Outras famílias e os admins ajudam no WhatsApp.</span></span></a>';
             }
             if (data.origem === 'guiado') html += searchButton(question);
-            html += '<div class="ask-vote" data-ask-vote><span>Isso ajudou?</span>' +
+            var record = typeof data.registro === 'string' ? ' data-ask-record="' + TND.escapeHtml(data.registro) + '"' : '';
+            html += '<div class="ask-vote" data-ask-vote' + record + '><span>Isso ajudou?</span>' +
                 '<button type="button" class="act act-soft" data-ask-helpful="1">' + TND.icon('thumbs-up', 'ico-sm') + 'Sim</button>' +
                 '<button type="button" class="act act-soft" data-ask-helpful="0">' + TND.icon('thumbs-down', 'ico-sm') + 'Não</button></div>';
             box.className = 'ask-answer';
@@ -459,12 +467,13 @@
             if (vote) {
                 var box = vote.closest('[data-ask-vote]');
                 var helpful = vote.getAttribute('data-ask-helpful') === '1';
+                var voteData = voteBody(helpful, box.getAttribute('data-ask-record'));
                 box.innerHTML = '<span>' + (helpful ? 'Obrigado pelo retorno!' : 'Obrigado pelo retorno. Se a dúvida continuar, pergunte no grupo do WhatsApp.') + '</span>';
                 fetch(base + '/api/assistente/feedback', {
                     method: 'POST',
                     keepalive: true,
                     headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ ajudou: helpful })
+                    body: JSON.stringify(voteData)
                 }).catch(function () { /* sem conexão: o agradecimento já apareceu */ });
             }
         });
@@ -478,6 +487,7 @@
         validQuestion: validQuestion,
         rememberQuestion: rememberQuestion,
         askBody: askBody,
+        voteBody: voteBody,
         usablePass: usablePass
     };
 }));

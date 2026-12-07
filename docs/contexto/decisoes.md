@@ -4,6 +4,21 @@ Registro do que foi decidido e por quê, para ninguém desfazer sem querer. Quem
 
 O histórico completo do redesign está no documento "Plano de modernização do site" (projeto do Claude), e o do FAQ no "Plano do FAQ".
 
+## Dezembro de 2026
+
+### Assistente com IA (07/12)
+- **As perguntas ao assistente são guardadas, sem identificar quem perguntou.** O Rafael quer ver as maiores dúvidas e quanto das cotas grátis é gasto por dia.
+  - **Por que guardar todas:** só as sem resposta não mostrariam as dúvidas mais comuns.
+  - **Proteções:**
+    - sem IP e sem as perguntas anteriores da conversa;
+    - e-mails, links e números longos são tirados antes de guardar;
+    - em emergência e dose, só a categoria (o texto pode trazer dado de saúde);
+    - cada linha é apagada depois de 90 dias;
+    - a tabela e as consultas ficam fechadas para a API: só o painel do Supabase vê.
+  - **Aviso:** o painel do assistente diz isso a quem pergunta.
+  - **Espaço:** cabe no Supabase grátis, com cerca de 45 MB em 90 dias a 500 perguntas por dia.
+- **Transcrições dos vídeos viram perguntas do FAQ, não conteúdo do assistente.** Na planilha não dá: links mudam e vídeos são refeitos, e manter uma coluna de transcrição ao lado daria muito trabalho. Uma pasta no repositório ficaria velha sem ninguém perceber, só o Rafael conseguiria manter, o texto falado é confuso e o filtro de palavras não pega tudo. Além disso, o `assistente-corpus.json` é público. O FAQ é revisado pelos admins, aparece também no site e na busca, e o "Ver também" usa o caminho curto, que continua certo quando o vídeo muda. O assistente continua igual: mesmo custo e mesma velocidade. As transcrições ficam fora do repositório. Guia: [`docs/cowork/faq-a-partir-de-transcricoes.md`](../cowork/faq-a-partir-de-transcricoes.md).
+
 ## Novembro de 2026
 
 ### Materiais e direitos autorais (30/11)

@@ -88,4 +88,5 @@ Variáveis (`.env`, ver `.env.example`): `GOOGLE_SHEET_ID`, `GOOGLE_CREDENTIALS_
 | [`docs/contexto/duvidas-da-comunidade.md`](docs/contexto/duvidas-da-comunidade.md) | As dúvidas mais comuns dos grupos e como o FAQ foi montado |
 | [`docs/contexto/decisoes.md`](docs/contexto/decisoes.md) | Decisões tomadas e o porquê, em ordem de data |
 | [`docs/contexto/assistente-ia.md`](docs/contexto/assistente-ia.md) | Assistente com IA (em construção): teste dos modelos grátis, respostas fixas, arquitetura e ordem de implementação |
+| [`docs/cowork/faq-a-partir-de-transcricoes.md`](docs/cowork/faq-a-partir-de-transcricoes.md) | Guia para o Cowork limpar as transcrições dos vídeos e os PDFs e escrever perguntas novas do FAQ (como Rascunho) a partir deles |
 | [`docs/apps-script/Codigo.gs`](docs/apps-script/Codigo.gs) | Cópia versionada do Apps Script da planilha |

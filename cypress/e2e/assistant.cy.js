@@ -48,7 +48,8 @@ describe('Assistente com IA', function () {
                 links: [{ titulo: 'Perguntas frequentes', url: `${SITE}faq.html` }],
                 grupo: { titulo: 'Libre (1 e 2)', url: `${SITE}grupo-libre` },
                 origem: 'ia',
-                modelo: 'gemma'
+                modelo: 'gemma',
+                registro: '0b6c1e2a-1111-4222-8333-944455556666'
             })
         }).as('ask')
         cy.intercept('POST', '**/api/assistente/feedback', { ok: true }).as('vote')
@@ -62,7 +63,7 @@ describe('Assistente com IA', function () {
         cy.get('.ask-links a').should('have.attr', 'href', 'faq.html').and('contain', 'Perguntas frequentes')
         cy.get('.ask-group').should('have.attr', 'href', 'grupo-libre').and('contain', 'Libre (1 e 2)')
         cy.get('[data-ask-helpful="1"]').click()
-        cy.wait('@vote').its('request.body').should('deep.equal', { ajudou: true })
+        cy.wait('@vote').its('request.body').should('deep.equal', { ajudou: true, registro: '0b6c1e2a-1111-4222-8333-944455556666' })
         cy.get('[data-ask-vote]').should('contain', 'Obrigado')
     })
 

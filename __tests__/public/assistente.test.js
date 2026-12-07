@@ -80,6 +80,15 @@ describe('assistente: conversa', () => {
     });
 });
 
+describe('assistente: voto', () => {
+    test('leva o número do registro quando ele veio na resposta', () => {
+        const id = '0b6c1e2a-1111-4222-8333-944455556666';
+        expect(A.voteBody(false, id)).toEqual({ ajudou: false, registro: id });
+        expect(A.voteBody(true, null)).toEqual({ ajudou: true });
+        expect(A.voteBody(true, '<script>')).toEqual({ ajudou: true });
+    });
+});
+
 describe('assistente: passe da verificação', () => {
     const agora = 1000000;
 

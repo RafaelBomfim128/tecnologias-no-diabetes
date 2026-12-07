@@ -138,8 +138,23 @@ A busca, as instruções, as respostas fixas e a conferência saíram do teste d
 - **Fluxo:** resposta fixa → busca (5 trechos) → Gemma 4 → gpt-oss-120b → modo guiado. Falha de um modelo (erro, 429, 403, 404/410, demora de 20 s, resposta vazia) pula para o próximo. Modelo com 401/403/404/410 fica de fora 1 hora; com 429, pelo `retry-after`. A Cloudflare para em 9.000 neurons no dia (UTC), contados na memória.
 - **Conferência:** resposta com "extensão"/"reset", preço/venda/SUS ou cara de dose é descartada (vai para o próximo modelo); link que não existe no conteúdo sai do texto.
 - **Saída:** `{ texto, links: [{titulo, url}], grupo: {titulo, url} | null, origem: 'fixa' | 'ia' | 'guiado', modelo?, categoria? }`. Os botões (`links`) são só as páginas do site citadas na resposta (se a IA não citou nenhuma, normalmente o site não tem a resposta, e não há botão). O `grupo` é o do aparelho citado na pergunta, o citado na resposta, o da dúvida usada ou o geral. No modo guiado (sem IA), só o do aparelho citado na pergunta ou o geral.
-- **Contadores** (`docs/assistente.sql`): perguntas, fixa, IA Cloudflare, IA Groq, guiado, "ajudou" sim/não. Rota `POST /api/assistente/feedback` `{ ajudou }`.
-- **Testes:** `npm test` (61 testes com `node --test`, sem chamar serviços de fora). `npm run assistente:teste` roda as 45 perguntas pelo mesmo caminho da rota com os modelos de verdade e grava o relatório em `temp/assistente/`.
+- **Contadores** (`docs/assistente.sql`): perguntas, fixa, IA Cloudflare, IA Groq, guiado, "ajudou" sim/não. Rota `POST /api/assistente/feedback` `{ ajudou, registro? }`.
+- **Registro de uso e cotas (07/12/2026, `docs/assistente_registro.sql`):** cada pergunta vira uma linha na tabela `assistente_perguntas`, gravada sem atrasar a resposta. A linha não tem IP nem nada que ligue a pergunta a quem perguntou ou às outras perguntas da mesma pessoa. O que fica guardado:
+  - a pergunta já limpa: sem e-mail, sem links e sem números longos (telefone, CPF, cartão do SUS);
+  - em emergência e dose, só a categoria, sem o texto;
+  - se havia conversa antes, mas não as perguntas anteriores;
+  - o caminho da resposta, as páginas citadas, o tempo, os tokens, os neurons e o que o Groq informa que resta de pedidos no dia;
+  - o voto do "Isso ajudou?": a resposta traz um `registro` aleatório e o site o manda junto com o voto.
+
+  A própria função de gravar apaga o que passou de 90 dias. Ao ligar, o backend retoma o gasto de neurons do dia guardado ali (antes recomeçava do zero a cada reinício). O Rafael acompanha pelo painel do Supabase (Table Editor), nas consultas prontas, todas fechadas para a API:
+  - `assistente_cota_hoje`: quanto resta hoje, em %, da Cloudflare e do Groq;
+  - `assistente_uso_por_dia`;
+  - `assistente_duvidas_frequentes`;
+  - `assistente_paginas_mais_usadas`;
+  - `assistente_para_melhorar`: perguntas sem IA, sem página citada ou com "não ajudou", de onde saem as perguntas novas do FAQ.
+
+  Os neurons são calculados pelos tokens e só contam o uso do site. O número exato da conta fica no painel da Cloudflare (Workers AI).
+- **Testes:** `npm test` (73 testes com `node --test`, sem chamar serviços de fora). `npm run assistente:teste` roda as 45 perguntas pelo mesmo caminho da rota com os modelos de verdade e grava o relatório em `temp/assistente/`.
 - **Teste das 45 perguntas pela rota (06/12/2026):** 34 respondidas pelo Gemma, 11 com texto fixo, nenhuma descartada pela conferência, tempo médio de 3,9 s, cerca de 25 neurons por pergunta (~360 perguntas por dia só com o Gemma). Ponto fraco: "trocar de celular com o sensor em uso" (o site não tem a dúvida; o Gemma respondeu sobre trocar de sensor no xDrip).
 
 ### 8.3 Site: o balão
@@ -164,7 +179,7 @@ A busca, as instruções, as respostas fixas e a conferência saíram do teste d
 
 ## 10. Em aberto (decidir com o Rafael)
 
-- **Guardar as perguntas sem resposta?** Ajudaria a achar dúvidas que faltam no FAQ, mas é texto livre que pode ter nome ou dado de saúde. Hoje a regra é não guardar. Se for guardar: só as que caíram no modo guiado ou em "não encontrei", sem IP, com limpeza de números e nomes, apagadas depois de 30 dias.
+- ~~Guardar as perguntas?~~ Decidido em 07/12/2026: guardar todas, limpas e sem IP, por 90 dias (seção 8.2, "Registro de uso e cotas"). O painel avisa: "As perguntas ficam guardadas por 90 dias, sem identificar quem perguntou, para melhorarmos o site."
 - Nome e ícone do assistente (como "Mai" e "Lure" em outros sites).
 - Textos fixos na planilha (aba "Assistente") para os admins editarem sem código?
 - Em quais páginas o botão aparece.
