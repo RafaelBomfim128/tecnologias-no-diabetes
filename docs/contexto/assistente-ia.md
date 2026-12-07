@@ -29,7 +29,7 @@ O teste dos modelos começou neste repositório (`src/tools/assistente/`) e foi 
 
 | Onde | O que faz |
 | --- | --- |
-| Site: `src/generators/generateAssistantCorpus.js` | Gera `dist/assistente-corpus.json` no build (FAQ, apps, tutoriais, ferramentas, grupos, materiais). |
+| Site: `src/generators/generateAssistantCorpus.js` | Gera `dist/assistente-corpus.json` no build (FAQ, apps, tutoriais, ferramentas, grupos, materiais, as páginas de cada categoria de materiais e as páginas gerais: início, FAQ, grupos, tutoriais, materiais, Downloads, Quiz, Ferramentas e Avisos). **Página nova no menu do site: acrescentar em `SITE_PAGES`**, senão o assistente não sabe que ela existe. |
 | Site: `src/templates/partials/assistente.html` + `public/js/assistente.js` | O balão "Pergunte ao TnD" e o painel. Liga e desliga em `src/config/assistente.json`. |
 | Backend: `assistente/` | Busca BM25, regras e respostas fixas, chamada dos modelos, Turnstile, modo guiado. |
 | Backend: `assistente/perguntas.json` + `npm run assistente:teste` | As 45 perguntas de teste e o relatório em `temp/assistente/` (fora do git). |
@@ -114,7 +114,7 @@ Alternativa, se um dia o Northflank não der conta: um Worker da Cloudflare (100
 ## 8. Peças a construir
 
 ### 8.1 Site (este repositório): gerar o conteúdo no build — feito em 06/12/2026
-- `src/generators/generateAssistantCorpus.js` grava `dist/assistente-corpus.json` a partir **dos dados que o build já tem**: as dúvidas como a página do FAQ as monta (com "Ver também" e grupo resolvidos), apps, páginas e vídeos de tutoriais, ferramentas do site, materiais, grupos principais e as páginas gerais. Testes em `__tests__/generators/generateAssistantCorpus.test.js`.
+- `src/generators/generateAssistantCorpus.js` grava `dist/assistente-corpus.json` a partir **dos dados que o build já tem**: as dúvidas como a página do FAQ as monta (com "Ver também" e grupo resolvidos), apps, páginas e vídeos de tutoriais, ferramentas do site, materiais (e a página de cada categoria), grupos principais e as páginas gerais (`SITE_PAGES`: início com o que é o projeto, FAQ, grupos, tutoriais, materiais, Downloads, Quiz, Ferramentas e Avisos; o Quiz e os Avisos entraram em 07/12/2026, depois de o assistente dizer que não sabia do Quiz). O conteúdo dos avisos em si não entra: é recado com data e ficaria velho. Testes em `__tests__/generators/generateAssistantCorpus.test.js`.
 - Formato: `{ versao, gerado_em, site, grupos: [{titulo, url, assuntos}], trechos: [{tipo, titulo, url, texto, links, busca}] }`.
   - `tipo`: `faq`, `app`, `tutorial`, `pagina`, `ferramenta`, `grupo`, `material`.
   - `texto`: o que o modelo lê, com acentos, passos numerados, "Dica:"/"Atenção:" e o endereço dos links escrito ao lado.

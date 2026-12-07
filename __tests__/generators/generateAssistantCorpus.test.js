@@ -91,6 +91,25 @@ describe('buildAssistantCorpus', () => {
         expect(corpus.site).toBe('https://site/')
     })
 
+    it('knows every main page of the site (quiz, tools, notices, home) and each materials category page', () => {
+        const { buildAssistantCorpus } = load()
+        const corpus = buildAssistantCorpus({
+            pdfDataToHtml: { 'Viagem de Avião': [{ title: 'Lista de itens.pdf', url: './pdfs/viagem/lista.pdf' }] }
+        })
+        const pages = corpus.trechos.filter(t => t.tipo === 'pagina')
+        const urls = pages.map(t => t.url.replace('https://site/', ''))
+        expect(urls).toEqual(expect.arrayContaining([
+            'index.html', 'faq.html', 'grupos.html', 'item-tutorial-total.html', 'downloads.html',
+            'quiz.html', 'ferramentas.html', 'notificacoes.html', 'conteudos-uteis-categorias.html', 'conteudos-uteis-total.html'
+        ]))
+        expect(pages.find(t => t.url.endsWith('quiz.html')).texto).toMatch(/quiz/i)
+        expect(pages.find(t => t.url.endsWith('quiz.html')).busca).toMatch(/quiz/)
+        expect(pages.find(t => t.titulo === 'Materiais: Viagem de Avião')).toMatchObject({
+            url: 'https://site/viagem-de-aviao.html',
+            texto: expect.stringContaining('Lista de itens')
+        })
+    })
+
     it('keeps the same version while the content does not change', () => {
         const { buildAssistantCorpus } = load()
         const a = buildAssistantCorpus({ faqItems: [faqItem], groups })
