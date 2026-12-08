@@ -61,4 +61,14 @@ describe('formatLinksDownloads', () => {
         expect(result[0].newLink).toContain('path-with-spaces-and');
     });
 
+
+    it('lê as categorias escolhidas na coluna F', () => {
+        const input = [['xDrip', 'xdrip', 'https://x/app.apk', '', 'https://tecnologiasnodiabetes.com.br/xdrip', 'Libre, Sibionics ']];
+        expect(formatLinksDownloads(input)[0].sheetCategories).toEqual(['Libre', 'Sibionics']);
+    });
+
+    it('não cria categorias quando a coluna F está vazia', () => {
+        const input = [['xDrip', 'xdrip', 'https://x/app.apk', '', '', '']];
+        expect(formatLinksDownloads(input)[0].sheetCategories).toBeUndefined();
+    });
 });

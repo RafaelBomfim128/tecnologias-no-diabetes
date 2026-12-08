@@ -1,11 +1,17 @@
 {
-    "hero_div": ".hero",
+    "hero_div": "[id^=hero-section]",
     "title_h1": "h1",
-    "desc_p": ".hero > .container-custom:eq(0) p",
-    "all_cards_div": ".card",
-    "disclaimer_text_p": ".disclaimer-body",
+    "desc_p": ".hero-cat__text",
+    "count_p": ".hero-cat__count",
+    "category_tile_a": "#recursos .cat-tile",
+    "category_tile_name_span": ".cat-tile__name",
+    "open_all_a": "#open-all-materials",
+    "disclaimer_text_p": "#categories-disclaimer-body",
     "item_title_h1": "#pdfs-main-title",
     "all_items_div": "[id^=card-pdf-inner]",
-    "item_title_a": "[id^=pdf-title]",
-    "download_button_a": "[id^=download-pdf]"
+    "item_title_h3": "[id^=pdf-title]",
+    "item_thumb_a": ".mat__thumb",
+    "open_button_a": "[id^=open-pdf]",
+    "download_button_a": "[id^=download-pdf]",
+    "credit_p": "[id^=pdf-credit]"
 }

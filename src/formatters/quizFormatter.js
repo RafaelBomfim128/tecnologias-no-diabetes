@@ -1,3 +1,10 @@
+// Qual quiz a pergunta entra, pela coluna I (Categoria): "Tecnologias..." ou o quiz de diabetes.
+const TECH_CATEGORY = /tecnolog/i;
+
+function quizFor(category) {
+    return TECH_CATEGORY.test(String(category || '')) ? 'tecnologias' : 'diabetes';
+}
+
 function formatQuizItems(arrItemsSheet) {
     const arrItemsSheetFormatted = arrItemsSheet.map(([question, alternativeA, alternativeB, alternativeC, alternativeD, alternativeCorrect, explanation, difficulty, category, id]) => {
         if (!question || !alternativeCorrect || !explanation || !id) return null;
@@ -27,6 +34,7 @@ function formatQuizItems(arrItemsSheet) {
             corrects,
             difficulty,
             category,
+            quiz: quizFor(category),
             id
         }
 
@@ -36,3 +44,4 @@ function formatQuizItems(arrItemsSheet) {
 }
 
 module.exports = formatQuizItems;
+module.exports.quizFor = quizFor;

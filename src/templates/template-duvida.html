@@ -1,0 +1,48 @@
+{{#> layout nav="duvidas"}}
+<section class="hero-cat dots theme-{{meta.theme}}" style="--cat: {{meta.color}}" id="hero-section">
+    {{> hero-art-icon name="circle-help"}}
+    <div class="hero-cat__in">
+        <a class="hero-cat__back" href="faq.html">{{icon "chevron-left" "ico-sm"}}Dúvidas frequentes</a>
+        <h1 class="hero-cat__title hero-cat__title--q" id="duvida-title">{{item.question}}</h1>
+        {{#if item.subject}}<p class="hero-cat__count">{{item.subject.label}}</p>{{/if}}
+    </div>
+</section>
+
+<div class="wrap">
+    <article class="faq-page" data-cy="duvida" data-id="{{item.id}}">
+        {{#if item.cats.length}}
+        <p class="faq-page__cats">
+            {{#each item.cats}}<a class="tag" href="{{url}}">{{title}}</a>{{/each}}
+        </p>
+        {{/if}}
+        {{> faq-answer item=item}}
+        <div class="faq__actions">
+            <button type="button" class="act act-soft act-sm" data-copy-link="{{item.url}}">{{icon "copy" "ico-sm"}}<span>Copiar link</span></button>
+            <button type="button" class="act act-ghost act-sm" data-share-link="{{item.url}}" data-share-title="{{item.question}}">{{icon "share-2" "ico-sm"}}<span>Compartilhar</span></button>
+        </div>
+    </article>
+
+    {{#if others.length}}
+    <section class="sec" aria-labelledby="duvida-others-title">
+        <div class="sec__head">
+            <h2 class="sec__title" id="duvida-others-title">Outras dúvidas{{#if item.cats.length}} sobre {{meta.title}}{{/if}}</h2>
+            <a class="sec__link" href="faq.html">Ver todas</a>
+        </div>
+        <ul class="rows">
+            {{#each others}}
+            <li>
+                <a class="row tone-high" href="{{url}}">
+                    <span class="row__icon">{{icon "circle-help"}}</span>
+                    <span class="row__text"><span class="row__title">{{question}}</span></span>
+                    {{icon "chevron-right" "row__end"}}
+                </a>
+            </li>
+            {{/each}}
+        </ul>
+    </section>
+    {{/if}}
+
+    <p class="faq-disclaimer">As respostas tratam da tecnologia. Decisões sobre o tratamento são com a equipe de saúde.</p>
+    <script type="application/ld+json">{{{jsonLd}}}</script>
+</div>
+{{/layout}}

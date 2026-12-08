@@ -1,0 +1,20 @@
+const fs = require('fs')
+const path = require('path')
+const os = require('os')
+
+describe('generateSitemap', () => {
+    it('lists the pages (without offline.html) and writes robots.txt', () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sitemap-'))
+        jest.resetModules()
+        jest.doMock('../../src/config/constants', () => ({ paths: { outputDir: dir }, domainSite: 'https://site/' }))
+        const generateSitemap = require('../../src/generators/generateSitemap')
+        const count = generateSitemap(['index.html', 'faq.html', 'duvida-x.html', 'offline.html', 'faq.html'])
+        const xml = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8')
+        expect(count).toBe(3)
+        expect(xml).toContain('<loc>https://site/</loc>')
+        expect(xml).toContain('<loc>https://site/duvida-x.html</loc>')
+        expect(xml).not.toContain('offline.html')
+        expect(fs.readFileSync(path.join(dir, 'robots.txt'), 'utf8')).toContain('Sitemap: https://site/sitemap.xml')
+        jest.dontMock('../../src/config/constants')
+    })
+})

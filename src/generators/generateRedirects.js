@@ -8,11 +8,12 @@ function saveRedirectsFile(content) {
     fs.writeFileSync(redirectsPath, content);
 }
 
-async function generateRedirects(downloads, tutorials) {
+async function generateRedirects(downloads, tutorials, groupRedirects = '') {
     const redirectsContent = [
         formatRedirects(downloads),
         formatRedirects(tutorials),
-    ].join('\n');
+        groupRedirects,
+    ].filter(Boolean).join('\n');
 
     saveRedirectsFile(redirectsContent)
     console.log('_redirects gerado com sucesso!');

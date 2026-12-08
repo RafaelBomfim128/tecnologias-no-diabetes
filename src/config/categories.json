@@ -1,0 +1,163 @@
+{
+    "_comment": "Categorias de tutoriais e downloads. 'name' deve ser igual ao texto usado na coluna Categoria da planilha. 'theme' indica a cor do texto sobre 'color': light = texto branco, dark = texto escuro. 'match' são palavras usadas para ligar apps da aba Downloads a esta categoria (enquanto a planilha não tem a coluna Categorias).",
+    "groups": [
+        { "id": "comece", "title": "Comece por aqui", "description": "O básico para quem está chegando agora." },
+        { "id": "sensores", "title": "Sensores", "description": "Como aplicar, iniciar, calibrar e compartilhar cada sensor." },
+        { "id": "apps", "title": "Aplicativos", "description": "Apps que leem o sensor, mostram alarmes e enviam os dados." },
+        { "id": "distancia", "title": "Acompanhar a distância", "description": "Ver a glicemia em outro celular, no relógio ou no computador." },
+        { "id": "outros", "title": "Bombas e outros assuntos", "description": "Bombas de insulina e tutoriais diversos." }
+    ],
+    "categories": [
+        {
+            "name": "Ponto de partida",
+            "title": "Ponto de partida",
+            "group": "comece",
+            "description": "Vídeos para quem está dando os primeiros passos com as tecnologias.",
+            "image": "img/cat/ponto-partida.webp",
+            "color": "#1463D6",
+            "theme": "light",
+            "match": []
+        },
+        {
+            "name": "Libre",
+            "title": "FreeStyle Libre",
+            "group": "sensores",
+            "description": "FreeStyle Libre 1 e 2: aplicar, iniciar e compartilhar a glicemia.",
+            "image": "img/cat/libre.webp",
+            "color": "#FFD100",
+            "theme": "dark",
+            "match": ["librelink", "librelinkup", "libre"]
+        },
+        {
+            "name": "Sibionics",
+            "title": "Sibionics",
+            "group": "sensores",
+            "description": "Sensor Sibionics: app oficial, Juggluco, xDrip e alarmes.",
+            "image": "img/cat/sibionics.webp",
+            "color": "#06BF9D",
+            "theme": "dark",
+            "match": ["sibionics"]
+        },
+        {
+            "name": "Smart",
+            "title": "Smart 2.0",
+            "group": "sensores",
+            "description": "Sensor Smart 2.0 (Medlevensohn): aplicação, pareamento, calibração e compartilhamento.",
+            "image": "img/cat/smart.webp",
+            "color": "#0E163B",
+            "theme": "light",
+            "match": ["smart 2", "smart 2.0"]
+        },
+        {
+            "name": "Anytime (Yuwell)",
+            "title": "Anytime 5 Pro (Yuwell)",
+            "group": "sensores",
+            "description": "Sensor Anytime da Yuwell: como aplicar, configurar e usar com o xDrip.",
+            "image": "img/cat/anytime-5pro.webp",
+            "color": "#8ACD2B",
+            "theme": "dark",
+            "match": ["anytime"],
+            "aliases": ["anytime"]
+        },
+        {
+            "name": "Accu-Chek SmartGuide",
+            "title": "Accu-Chek SmartGuide",
+            "group": "sensores",
+            "description": "Sensor Accu-Chek SmartGuide: conheça o sensor, celulares compatíveis e xDrip.",
+            "image": "img/cat/accu-chek-smartguide.webp",
+            "color": "#004969",
+            "theme": "light",
+            "match": ["mysugr", "smartguide"]
+        },
+        {
+            "name": "xDrip",
+            "title": "xDrip",
+            "group": "apps",
+            "description": "O app que recebe os dados do sensor, mostra alarmes e envia para o Nightscout.",
+            "image": "img/cat/xdrip.webp",
+            "color": "#A4262C",
+            "theme": "light",
+            "match": ["xdrip"]
+        },
+        {
+            "name": "JugglucoNG",
+            "title": "JugglucoNG",
+            "group": "apps",
+            "description": "A versão nova do Juggluco, com visual moderno.",
+            "image": "img/cat/jugglucong.webp",
+            "color": "#A8C6F4",
+            "theme": "dark",
+            "match": ["jugglucong"]
+        },
+        {
+            "name": "Juggluco (tradicional)",
+            "title": "Juggluco",
+            "group": "apps",
+            "description": "O Juggluco tradicional: leitura do sensor, calibração e envio para o xDrip.",
+            "image": "img/cat/juggluco.webp",
+            "color": "#5E8CE1",
+            "theme": "dark",
+            "match": ["juggluco"]
+        },
+        {
+            "name": "Android APS",
+            "title": "Android APS",
+            "group": "apps",
+            "description": "Sistema de pâncreas artificial: instalação, perfil, calculadora e backup.",
+            "image": "img/cat/android-aps.webp",
+            "color": "#1B3A57",
+            "theme": "light",
+            "match": ["android aps", "aaps"]
+        },
+        {
+            "name": "iOS",
+            "title": "iPhone (iOS)",
+            "group": "apps",
+            "description": "Tutoriais para quem usa iPhone.",
+            "image": "img/cat/ios.webp",
+            "color": "#E9EDF2",
+            "theme": "dark",
+            "match": ["zukka", "iphone"]
+        },
+        {
+            "name": "Nightscout",
+            "title": "Nightscout",
+            "group": "distancia",
+            "description": "Ver a glicemia pela internet, em qualquer celular ou computador.",
+            "image": "img/cat/nightscout.webp",
+            "color": "#23264D",
+            "theme": "light",
+            "match": ["nightscout", "nighscout", "tndscout"]
+        },
+        {
+            "name": "Relógios",
+            "title": "Relógios",
+            "group": "distancia",
+            "description": "Glicemia no pulso: Mi Band, Amazfit, Apple Watch, Garmin e outros.",
+            "image": "img/cat/relogios.webp",
+            "color": "#334155",
+            "theme": "light",
+            "match": ["relogio", "miband", "mi fit", "zepp", "watchdrip", "amazfit", "redmi watch"]
+        },
+        {
+            "name": "Bombas",
+            "title": "Bombas de insulina",
+            "group": "outros",
+            "description": "Bombas de insulina: compatibilidade, colocação e integração.",
+            "image": "img/cat/bombas.webp",
+            "color": "#3949AB",
+            "theme": "light",
+            "match": ["bomba", "accu-chek 360"]
+        },
+        {
+            "name": "Outros",
+            "title": "Outros",
+            "group": "outros",
+            "description": "Tutoriais diversos úteis no dia a dia.",
+            "image": "img/cat/tutorial-default.webp",
+            "color": "#475569",
+            "theme": "light",
+            "match": []
+        }
+    ]
+}

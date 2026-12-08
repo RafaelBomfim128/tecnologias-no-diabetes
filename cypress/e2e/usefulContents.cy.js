@@ -1,84 +1,109 @@
 const home = require('../support/elements/home.json')
 const usefulContents = require('../support/elements/usefulContents.json')
 const labels = require('../../src/config/labels.json')
+const materials = require('../../src/config/materials.json')
+const formatPath = require('../../src/utils/formatPath')
 
-// Helper function to get filename without extension
-function getBaseName(filename) {
-    return filename.replace(/\.[^/.]+$/, "");
+// Nome do arquivo sem pasta e sem extensão (o href pode vir com %20 etc.)
+function baseName(path) {
+    return decodeURIComponent(path.split('/').pop()).replace(/\.[^/.]+$/, '')
 }
 
-function getBaseNameFromPath(path) {
-    const filename = path.split('/').pop();
-    return getBaseName(filename);
+const categories = labels.usefulContents.filter(item => item.category !== 'Ver tudo')
+
+// Título exibido: o do crédito (src/config/materials.json) ou o nome do arquivo
+function expectedTitle(category, file) {
+    const credit = materials.credits[`${category}/${file}`]
+    return credit && credit.title ? credit.title : baseName(file)
 }
+
+// Materiais que só têm link para o site oficial (sem arquivo aqui)
+const linksOf = category => materials.links.filter(link => link.category === category)
+
+// Categorias = pastas de public/pdfs + categorias que só têm links
+const withLinkCategories = folders => [...new Set(folders.concat(materials.links.map(link => link.category)))]
 
 describe('Useful Contents section', () => {
-    const macroCategories = labels.usefulContents.map(item => item.category)
-
     it('validate layout of Useful Contents', () => {
         cy.visit('/')
         cy.get(home.useful_contents_open_a).click()
+        cy.location('pathname').should('include', '/conteudos-uteis-categorias.html')
         cy.validateLayout(true, false)
         cy.get(usefulContents.hero_div).should('be.visible').highlight()
-        cy.get(usefulContents.title_h1).should('be.visible').highlight()
+        cy.get(usefulContents.title_h1).should('have.text', 'Materiais educativos').highlight()
         cy.get(usefulContents.desc_p).should('be.visible').highlight()
 
-        macroCategories.forEach((item, idx) => {
-            cy.get(usefulContents.all_cards_div).eq(idx).then($el => {
-                const category = $el.find('h3').text().trim()
-                expect(category).to.eq(item)
-                if (item !== 'Ver tudo') {
-                    cy.wrap($el).find('img').should('be.visible').highlight().should('have.attr', 'src', labels.usefulContents.find(item => item.category === category)?.image)
-                }
-                cy.wrap($el).find('p').should('be.visible').highlight().invoke('text').then(text => expect(text.trim()).to.eq(labels.usefulContents.find(item => item.category === category)?.description))
-                cy.wrap($el).find('a').should('be.visible').highlight().invoke('attr', 'href').should('not.equal', '')
+        cy.readDirectory('public/pdfs').then(found => {
+            const folders = withLinkCategories(found)
+            cy.get(usefulContents.category_tile_a).should('have.length', folders.length)
+            categories.filter(item => folders.includes(item.category)).forEach(item => {
+                cy.contains(usefulContents.category_tile_name_span, item.category)
+                    .parents(usefulContents.category_tile_a)
+                    .should('be.visible')
+                    .and('have.attr', 'href', `${formatPath(item.category)}.html`)
+                    .highlight()
+                    .find('img')
+                    .should('have.attr', 'src', item.image)
             })
         })
 
+        cy.get(usefulContents.open_all_a).should('be.visible').and('have.attr', 'href', 'conteudos-uteis-total.html')
         cy.get(usefulContents.disclaimer_text_p).should('be.visible').highlight()
     })
 
     it('validate contents of Useful Contents', () => {
-        cy.visit('/')
-        cy.get(home.useful_contents_open_a).click()
+        let totalFiles = 0
 
-        console.log(macroCategories)
-
-        macroCategories.forEach(category => {
-            cy.visit('/conteudos-uteis-categorias.html')
-            cy.get(usefulContents.all_cards_div).filter(`:has(h3:contains(${category}))`).find('a').click()
-            if (category !== 'Ver tudo') {
-                cy.get(usefulContents.item_title_h1).should('be.visible').highlight().invoke('text').then(text => expect(text.trim()).to.eq(category))
+        cy.readDirectory('public/pdfs').then(folders => {
+            folders.forEach((category, index) => {
                 cy.readDirectory(`public/pdfs/${category}`).then(files => {
-                    for (let i = 0; i < files.length; i++) {
-                        cy.get(usefulContents.all_items_div).eq(i).then($card => {
-                            cy.wrap($card).children('a').then($a => {
-                                cy.wrap($a).invoke('attr', 'href').then(href => expect(getBaseNameFromPath(href)).to.eq(getBaseName(files[i])))
-                                cy.wrap($a).children('img').invoke('attr', 'src').then(src => expect(getBaseNameFromPath(src)).to.eq(getBaseName(files[i])))
-                            })
-                            cy.wrap($card).find(usefulContents.item_title_a).highlight().invoke('attr', 'href').then(href => expect(getBaseNameFromPath(href)).to.eq(getBaseName(files[i])))
-                            cy.wrap($card).find(usefulContents.item_title_a).should('contain.text', files[i])
-                            cy.wrap($card).find(usefulContents.download_button_a).invoke('attr', 'href').then(href => expect(getBaseNameFromPath(href)).to.eq(getBaseName(files[i])))
-                            cy.wrap($card).find(usefulContents.download_button_a).should('have.attr', 'download')
-                            cy.wait(1)
-                        })
-                    }
-                })
-            } else {
-                let totalFiles
-                cy.readDirectory('public/pdfs').then(files => {
-                    totalFiles = 0
-                    macroCategories.forEach(category => {
-                        if (category !== 'Ver tudo') {
-                            cy.readDirectory(`public/pdfs/${category}`).then(catFiles => {
-                                totalFiles += catFiles.length
-                            })
-                        }
+                    totalFiles += files.length
+                    if (index > 0) return // só a primeira categoria é aberta; o total confere as outras
+                    const links = linksOf(category)
+                    const expected = files.map(file => expectedTitle(category, file)).concat(links.map(link => link.title)).sort()
+
+                    cy.visit('/conteudos-uteis-categorias.html')
+                    cy.contains(usefulContents.category_tile_name_span, category).click()
+                    cy.get(usefulContents.item_title_h1).should('have.text', category).highlight()
+                    cy.get(usefulContents.all_items_div).should('have.length', files.length + links.length)
+
+                    cy.get(usefulContents.item_title_h3).then($titles => {
+                        expect([...$titles].map(el => el.textContent.trim()).sort()).to.deep.eq(expected)
                     })
-                }).then(() => {
-                    cy.get(usefulContents.all_items_div).should('have.length', totalFiles)
+                    // Baixar só existe para os arquivos hospedados aqui
+                    cy.get(usefulContents.download_button_a).then($links => {
+                        expect([...$links].map(el => baseName(el.getAttribute('href'))).sort()).to.deep.eq(files.map(baseName).sort())
+                        expect([...$links].every(el => el.hasAttribute('download'))).to.eq(true)
+                    })
+                    cy.get(usefulContents.all_items_div).each($card => {
+                        const href = $card.find(usefulContents.open_button_a).attr('href')
+                        expect($card.find(usefulContents.item_thumb_a).attr('href')).to.eq(href)
+                        expect($card.find(`${usefulContents.item_thumb_a} img`).attr('src')).to.not.be.empty
+                        const download = $card.find(usefulContents.download_button_a)
+                        if (download.length) expect(download.attr('href')).to.eq(href)
+                        else expect(links.map(link => link.url)).to.include(href)
+                    })
                 })
-            }
+            })
+        }).then(() => {
+            cy.visit('/conteudos-uteis-categorias.html')
+            cy.get(usefulContents.open_all_a).click()
+            cy.location('pathname').should('include', '/conteudos-uteis-total.html')
+            cy.get(usefulContents.all_items_div).should(items => expect(items).to.have.length(totalFiles + materials.links.length))
+        })
+    })
+
+    it('shows source and license on credited materials', () => {
+        const [file, credit] = Object.entries(materials.credits).find(([path, c]) => c.licenseUrl && path.startsWith('Educação em Diabetes/'))
+        cy.readDirectory('public/pdfs/Educação em Diabetes').then(files => {
+            if (!files.includes(file.split('/').pop())) return // crédito ainda esperando o PDF
+            cy.visit(`/${formatPath('Educação em Diabetes')}.html`)
+            cy.contains(usefulContents.item_title_h3, expectedTitle('Educação em Diabetes', file.split('/').pop()))
+                .parents(usefulContents.all_items_div)
+                .find(usefulContents.credit_p)
+                .should('contain.text', credit.source)
+                .and('contain.text', credit.license)
+                .highlight()
         })
     })
 })

@@ -1,192 +1,122 @@
-<nav class="rounded-md shadow-lg ring sticky bg-white animate-fade-in" id="main-nav" style="top: 0px; z-index: 40; margin-top: 25px;">
-    <div class="container-custom">
-        <div class="flex justify-between items-center h-10">
-            <!-- Logo/Título -->
-            <a href="index.html" class="flex items-center space-x-2 group" id="nav-logo">
-                <span class="text-2xl">💉</span>
-                <span class="text-xl font-bold gradient-text hidden sm:inline">Tecnologias no Diabetes</span>
-                <span class="text-xl font-bold gradient-text sm:hidden">TnD</span>
-            </a>
-            
-            <!-- Menu Desktop -->
-            <div class="hidden lg:flex items-center space-x-1" id="desktop-menu">
-                <a href="index.html" class="nav-link" id="desktop-menu-home">Início</a>
-                <a href="downloads.html" class="nav-link" id="desktop-menu-downloads">Downloads</a>
-                <a href="tutoriais.html" class="nav-link" id="desktop-menu-tutorials">Tutoriais</a>
-                <a href="quiz.html" class="nav-link" id="desktop-menu-quiz">Quiz</a>
-                <a href="conteudos-uteis-categorias.html" class="nav-link" id="desktop-menu-useful-contents">Conteúdos</a>
-                <a href="ferramentas.html" class="nav-link" id="desktop-menu-useful-tools">Ferramentas</a>
-                <a href="faq.html" class="nav-link" id="desktop-menu-faq">FAQ</a>
-                <a href="notificacoes.html" class="relative nav-link" id="desktop-menu-notifications">
-                    <span>Avisos</span>
-                    <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse hidden" id="notification-indicator"></span>
-                </a>
-            </div>
-            
-            <!-- Botão Mobile Menu -->
-            <button class="ml-2 lg:hidden p-1 rounded-md bg-blue-300 hover:bg-blue-300 transition-colors"
-                    id="mobile-menu-btn" 
-                    aria-label="Menu de navegação"
-                    onclick="toggleMobileMenu(event)">
-                <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="menu-icon">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                </svg>
-            </button>
-        </div>
+<a class="skip-link sr-only-focusable" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header" id="main-nav">
+    <div class="site-header__in">
+        <a href="index.html" class="logo" id="nav-logo" aria-label="Tecnologias no Diabetes, página inicial">
+            <span class="logo__mark">{{> logo-mark}}</span>
+            <span class="logo__name">Tecnologias<br><span>no Diabetes</span></span>
+        </a>
+
+        <nav class="desk-nav" aria-label="Seções do site" id="desktop-menu">
+            <a href="index.html" data-nav="inicio"{{#if (eq nav "inicio")}} class="is-active" aria-current="page"{{/if}}>Início</a>
+            <a href="downloads.html" data-nav="downloads"{{#if (eq nav "downloads")}} class="is-active" aria-current="page"{{/if}}>Baixar apps</a>
+            <a href="tutoriais.html" data-nav="tutoriais"{{#if (eq nav "tutoriais")}} class="is-active" aria-current="page"{{/if}}>Tutoriais</a>
+            <a href="faq.html" data-nav="duvidas">Dúvidas</a>
+            <a href="ferramentas.html" data-nav="ferramentas">Ferramentas</a>
+            <a href="conteudos-uteis-categorias.html" data-nav="conteudos">Materiais</a>
+            <a href="quiz.html" data-nav="quiz">Quiz</a>
+        </nav>
+
+        <button type="button" class="header-search" data-open-search aria-label="Buscar no site">
+            {{icon "search" "ico-sm"}}<span>Buscar</span>
+        </button>
+        <a href="notificacoes.html" class="icon-btn" id="notification-link" aria-label="Avisos" data-mark-read>
+            {{icon "bell"}}<span class="dot" data-unread hidden></span>
+        </a>
+        <button type="button" class="icon-btn theme-btn" data-theme-toggle aria-label="Ativar tema escuro" id="theme-toggle-btn">
+            <span data-theme-icon>{{icon "moon"}}</span>
+        </button>
     </div>
-    
-    <!-- Menu Mobile (dropdown) -->
-    <div id="mobile-menu" class="hidden lg:hidden absolute left-0 right-0 bg-white shadow-lg border-t border-gray-200 animate-slide-up" style="top: 100%;">
-        <div class="container-custom py-4">
-            <div class="flex flex-col space-y-2">
-                <a href="index.html" class="nav-link block py-2 px-3 rounded-md hover:bg-gray-100" id="mobile-menu-home">
-                    <span class="mr-2">🏠</span> Início
-                </a>
-                <a href="downloads.html" class="nav-link block py-2 px-3 rounded-md hover:bg-gray-100" id="mobile-menu-downloads">
-                    <span class="mr-2">💾</span> Downloads
-                </a>
-                <a href="tutoriais.html" class="nav-link block py-2 px-3 rounded-md hover:bg-gray-100" id="mobile-menu-tutorials">
-                    <span class="mr-2">📚</span> Tutoriais
-                </a>
-                <a href="quiz.html" class="nav-link block py-2 px-3 rounded-md hover:bg-gray-100" id="mobile-menu-quiz">
-                    <span class="mr-2">🧠</span> Quiz
-                </a>
-                <a href="conteudos-uteis-categorias.html" class="nav-link block py-2 px-3 rounded-md hover:bg-gray-100" id="mobile-menu-useful-contents">
-                    <span class="mr-2">📰</span> Conteúdos
-                </a>
-                <a href="ferramentas.html" class="nav-link block py-2 px-3 rounded-md hover:bg-gray-100" id="mobile-menu-useful-tools">
-                    <span class="mr-2">🔧</span> Ferramentas
-                </a>
-                <a href="faq.html" class="nav-link block py-2 px-3 rounded-md hover:bg-gray-100" id="mobile-menu-faq">
-                    <span class="mr-2">❓</span> FAQ
-                </a>
-                <a href="notificacoes.html" class="nav-link block py-2 px-3 rounded-md hover:bg-gray-100 relative" id="mobile-menu-notifications">
-                    <span class="mr-2">🔔</span> Avisos
-                    <span class="absolute top-2 left-8 w-2 h-2 bg-red-500 rounded-full animate-pulse hidden" id="mobile-notification-indicator"></span>
-                </a>
-            </div>
-        </div>
-    </div>
+</header>
+
+<nav class="bn" aria-label="Navegação principal">
+    <ul class="bn__list">
+        <li><a href="index.html" class="bn__item{{#if (eq nav "inicio")}} is-active{{/if}}" data-nav="inicio" id="mobile-menu-home"{{#if (eq nav "inicio")}} aria-current="page"{{/if}}><span class="bn__icon">{{icon "house"}}</span>Início</a></li>
+        <li><a href="downloads.html" class="bn__item{{#if (eq nav "downloads")}} is-active{{/if}}" data-nav="downloads" id="mobile-menu-downloads"{{#if (eq nav "downloads")}} aria-current="page"{{/if}}><span class="bn__icon">{{icon "download"}}</span>Baixar</a></li>
+        <li><a href="tutoriais.html" class="bn__item{{#if (eq nav "tutoriais")}} is-active{{/if}}" data-nav="tutoriais" id="mobile-menu-tutorials"{{#if (eq nav "tutoriais")}} aria-current="page"{{/if}}><span class="bn__icon">{{icon "circle-play"}}</span>Tutoriais</a></li>
+        <li><a href="faq.html" class="bn__item" data-nav="duvidas" id="mobile-menu-faq"><span class="bn__icon">{{icon "circle-help"}}</span>Dúvidas</a></li>
+        <li><button type="button" class="bn__item" data-nav="mais" data-open-more id="mobile-menu-btn" aria-haspopup="dialog"><span class="bn__icon">{{icon "layout-grid"}}<span class="dot" data-unread hidden></span></span>Mais</button></li>
+    </ul>
 </nav>
 
-<script>
-function toggleMobileMenu(evt) {
-    if (evt) {
-        evt.preventDefault();
-        evt.stopPropagation();
-    }
-    const mobileMenu = document.getElementById('mobile-menu');
-    const menuIcon = document.getElementById('menu-icon');
-    
-    if (mobileMenu.classList.contains('hidden')) {
-        mobileMenu.classList.remove('hidden');
-        // Mudar ícone para X
-        menuIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>';
-    } else {
-        mobileMenu.classList.add('hidden');
-        // Mudar ícone para hamburger
-        menuIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>';
-    }
-}
+<dialog class="sheet" id="more-sheet" aria-labelledby="more-sheet-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__body">
+        <div class="sheet__head">
+            <h2 class="sheet__title" id="more-sheet-title">Mais opções</h2>
+            <button type="button" class="icon-btn" data-close aria-label="Fechar">{{icon "x"}}</button>
+        </div>
+        <ul class="rows" id="mobile-menu">
+            <li><a class="row" href="grupos.html" id="mobile-menu-groups"><span class="row__icon row__icon--wa">{{icon "message-circle"}}</span><span class="row__text"><span class="row__title">Grupos do WhatsApp</span><span class="row__desc">Tire dúvidas com outras famílias</span></span>{{icon "chevron-right" "row__end"}}</a></li>
+            <li><a class="row tone-range" href="ferramentas.html" id="mobile-menu-useful-tools"><span class="row__icon">{{icon "wrench"}}</span><span class="row__text"><span class="row__title">Ferramentas</span><span class="row__desc">Troca em garantia, QR Code do sensor e Nightscout</span></span>{{icon "chevron-right" "row__end"}}</a></li>
+            <li><a class="row tone-brand" href="conteudos-uteis-categorias.html" id="mobile-menu-useful-contents"><span class="row__icon">{{icon "book-open"}}</span><span class="row__text"><span class="row__title">Materiais educativos</span><span class="row__desc">PDFs para ler, baixar e imprimir</span></span>{{icon "chevron-right" "row__end"}}</a></li>
+            <li><a class="row tone-high" href="quiz.html" id="mobile-menu-quiz"><span class="row__icon">{{icon "brain"}}</span><span class="row__text"><span class="row__title">Quiz</span><span class="row__desc">Teste o que você sabe sobre diabetes</span></span>{{icon "chevron-right" "row__end"}}</a></li>
+            <li><a class="row tone-low" href="notificacoes.html" id="mobile-menu-notifications" data-mark-read><span class="row__icon">{{icon "bell"}}</span><span class="row__text"><span class="row__title">Avisos <span class="tag tag-new" data-unread hidden>Novo</span></span><span class="row__desc">Recados da equipe para a comunidade</span></span>{{icon "chevron-right" "row__end"}}</a></li>
+            <li><button type="button" class="row tone-range" data-share><span class="row__icon">{{icon "share-2"}}</span><span class="row__text"><span class="row__title">Compartilhar o site</span><span class="row__desc">Envie para outra família</span></span></button></li>
+            <li data-install-row><button type="button" class="row tone-brand" data-open-install><span class="row__icon">{{icon "smartphone"}}</span><span class="row__text"><span class="row__title">Instalar na tela inicial</span><span class="row__desc">Abra o site como um aplicativo</span></span>{{icon "chevron-right" "row__end"}}</button></li>
+        </ul>
+    </div>
+</dialog>
 
-document.addEventListener('DOMContentLoaded', function() {
-    const mobileMenuLinks = document.querySelectorAll('#mobile-menu a');
-    mobileMenuLinks.forEach(link => {
-        link.addEventListener('click', function() {
-            const mobileMenu = document.getElementById('mobile-menu');
-            const menuIcon = document.getElementById('menu-icon');
-            if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
-                mobileMenu.classList.add('hidden');
-                menuIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>';
-            }
-        });
-    });
-    
-    document.addEventListener('click', function(e) {
-        const mobileMenu = document.getElementById('mobile-menu');
-        const menuBtn = document.getElementById('mobile-menu-btn');
-        const menuIcon = document.getElementById('menu-icon');
-        if (!mobileMenu) return;
-        const isOpen = !mobileMenu.classList.contains('hidden');
-        if (!isOpen) return;
+<dialog class="sheet" id="install-sheet" aria-labelledby="install-sheet-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__body">
+        <div class="sheet__head">
+            <h2 class="sheet__title" id="install-sheet-title">Instalar na tela inicial</h2>
+            <button type="button" class="icon-btn" data-close aria-label="Fechar">{{icon "x"}}</button>
+        </div>
+        <p class="sheet__text">O site ganha um ícone no celular e abre como um aplicativo. As páginas que você já abriu funcionam até sem internet.</p>
+        <button type="button" class="act act-primary act-block install-now" data-install-now hidden>{{icon "download" "ico-sm"}}<span>Instalar agora</span></button>
+        <div data-install-android>
+            <p class="sheet__label">No Android (Chrome)</p>
+            <ol class="install-steps">
+                <li><span>Toque nos três pontinhos <b>⋮</b> no canto de cima da tela.</span></li>
+                <li><span>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</span></li>
+                <li><span>Confirme em <b>Instalar</b>.</span></li>
+            </ol>
+        </div>
+        <div data-install-ios hidden>
+            <p class="sheet__label">No iPhone (Safari)</p>
+            <ol class="install-steps">
+                <li><span>Toque no botão Compartilhar {{icon "share-2" "ico-sm"}} na barra do Safari.</span></li>
+                <li><span>Role a lista e toque em <b>Adicionar à Tela de Início</b>.</span></li>
+                <li><span>Toque em <b>Adicionar</b>.</span></li>
+            </ol>
+        </div>
+    </div>
+</dialog>
 
-        const clickInsideMenu = e.target.closest('#mobile-menu') !== null;
-        const clickOnButton = e.target.closest('#mobile-menu-btn') !== null;
+<dialog class="search-dlg" id="search-dialog" aria-label="Buscar no site">
+    <div class="search-dlg__bar">
+        <button type="button" class="icon-btn" data-close aria-label="Fechar a busca">{{icon "chevron-left"}}</button>
+        <form class="field" role="search" action="javascript:void(0)" data-search-dialog-form>
+            <label class="sr-only" for="global-search">Buscar no site</label>
+            {{icon "search"}}
+            <input type="search" id="global-search" placeholder="App, sensor ou dúvida" autocomplete="off" enterkeyhint="search">
+        </form>
+    </div>
+    <div class="search-dlg__results" id="search-results" aria-live="polite"></div>
+</dialog>
 
-        if (!clickInsideMenu && !clickOnButton) {
-            mobileMenu.classList.add('hidden');
-            if (menuIcon) {
-                menuIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>';
-            }
-        }
-    });
-
-    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-    document.querySelectorAll('.nav-link').forEach(link => {
-        if (link.getAttribute('href') === currentPage) {
-            link.classList.add('nav-link-active');
-        }
-    });
-
-    try {
-        const desktopIndicator = document.getElementById('notification-indicator');
-        const mobileIndicator = document.getElementById('mobile-notification-indicator');
-        const desktopLink = document.getElementById('desktop-menu-notifications');
-        const mobileLink = document.getElementById('mobile-menu-notifications');
-
-        const mostRecentNotificationId = window.env && window.env.MOST_RECENT_NOTIFICATION_ID;
-        const lastViewedNotificationId = localStorage.getItem('lastViewedNotification');
-        const hasUnread = Boolean(mostRecentNotificationId) && (!lastViewedNotificationId || lastViewedNotificationId !== mostRecentNotificationId);
-
-        const setIndicator = (visible) => {
-            if (desktopIndicator) desktopIndicator.classList.toggle('hidden', !visible);
-            if (mobileIndicator) mobileIndicator.classList.toggle('hidden', !visible);
-        };
-
-        setIndicator(hasUnread);
-
-        const markAsRead = () => {
-            if (!mostRecentNotificationId) return;
-            localStorage.setItem('lastViewedNotification', mostRecentNotificationId);
-            setIndicator(false);
-        };
-
-        if (desktopLink) desktopLink.addEventListener('click', markAsRead);
-        if (mobileLink) mobileLink.addEventListener('click', markAsRead);
-    } catch (e) {
-        console.debug('Avisos indicator setup skipped:', e);
-    }
-
-    try {
-        const nav = document.getElementById('main-nav');
-        const viewCounter = document.getElementById('view-counter');
-        if (nav) {
-            const BASE_MARGIN = 10;
-            const EXTRA_MARGIN = 0;
-
-            const calcMarginTop = () => {
-                if (!viewCounter) return `${BASE_MARGIN}px`;
-                const rect = viewCounter.getBoundingClientRect();
-                const visibleBottom = Math.max(0, rect.bottom);
-                const target = Math.max(BASE_MARGIN, Math.ceil(visibleBottom + EXTRA_MARGIN));
-                return `${target}px`;
-            };
-
-            const applyMargin = () => {
-                const next = calcMarginTop();
-                if (nav.style.marginTop !== next) nav.style.marginTop = next;
-            };
-
-            if (viewCounter && 'ResizeObserver' in window) {
-                const ro = new ResizeObserver(applyMargin);
-                ro.observe(viewCounter);
-            }
-            window.addEventListener('scroll', applyMargin, { passive: true });
-            window.addEventListener('resize', applyMargin);
-            applyMargin();
-        }
-    } catch (e) {
-        // no-op
-    }
-});
-</script>
+<dialog class="sheet" id="item-sheet" aria-labelledby="item-sheet-title">
+    <div class="sheet__grip"></div>
+    <div class="sheet__body">
+        <div class="sheet__head">
+            <h2 class="sheet__title" id="item-sheet-title" data-f="title"></h2>
+            <button type="button" class="icon-btn" data-close aria-label="Fechar">{{icon "x"}}</button>
+        </div>
+        <span class="tag" data-f="kind"></span>
+        <div data-f="desc-wrap">
+            <p class="sheet__label">O que é?</p>
+            <p class="sheet__text" data-f="desc"></p>
+        </div>
+        <p class="sheet__label">Link para enviar no WhatsApp</p>
+        <div class="copybox">
+            <code data-f="link"></code>
+            <button type="button" class="act act-soft" data-copy>{{icon "copy" "ico-sm"}}<span>Copiar</span></button>
+        </div>
+        <div style="display:grid;gap:0.5rem;margin-top:1rem">
+            <a class="act act-primary act-block" data-f="open" href="#" target="_blank" rel="noopener"></a>
+            <button type="button" class="act act-ghost act-block" data-share-item>{{icon "share-2" "ico-sm"}}Compartilhar</button>
+        </div>
+    </div>
+</dialog>

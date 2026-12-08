@@ -1,0 +1,323 @@
+{
+    "_comoUsar": [
+        "Créditos e links da seção Materiais.",
+        "credits: um item por arquivo de public/pdfs (caminho a partir de public/pdfs). Mostra a fonte e a licença no card. 'title' troca o nome exibido (para usar ? ou : no título, que não podem ir no nome do arquivo).",
+        "links: materiais que os autores não liberam para reprodução. O card mostra a capa e abre o PDF no site oficial; não tem botão de baixar. 'site' completa a frase 'No site da ...' (use 'siteLabel' quando for 'do', ex.: 'No site do ICD'). 'note' aparece no card (ex.: o site pede cadastro). 'oldFile' é o caminho antigo do arquivo (ou uma lista), quando ele já foi hospedado aqui: a capa do primeiro continua no card e cada endereço antigo passa a redirecionar para o link oficial.",
+        "Crédito de um arquivo que ainda não está em public/pdfs fica guardado e só aparece quando o arquivo entrar."
+    ],
+    "credits": {
+        "Educação em Diabetes/Guia Alimentar Para a Populacao Brasileira - Ministério da Saúde.pdf": {
+            "source": "Ministério da Saúde",
+            "year": 2014,
+            "license": "CC BY-NC-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br",
+            "sourceUrl": "https://bvsms.saude.gov.br/bvs/publicacoes/guia_alimentar_populacao_brasileira_2ed.pdf"
+        },
+        "Educação em Diabetes/Guia da Gestante com Diabetes Gestacional - Grupo Santa Casa BH.pdf": {
+            "source": "Instituto de Ensino e Pesquisa da Santa Casa BH",
+            "year": 2019,
+            "license": "Reprodução permitida com citação da fonte",
+            "sourceUrl": "https://diabetes.org.br/e-book/guia-da-gestante-com-diabetes-gestacional/"
+        },
+        "Educação em Diabetes/Manual do pé saudável - Cuidado dos pés para pessoas com diabetes - Instituto de Ensino e Pesquisa Santa Casa BH.pdf": {
+            "source": "Instituto de Ensino e Pesquisa da Santa Casa BH",
+            "year": 2017,
+            "license": "Reprodução permitida com citação da fonte",
+            "sourceUrl": "https://diabetes.org.br/e-book/manual-do-pe-saudavel/"
+        },
+        "Educação em Diabetes/O Agente Comunitário de Saúde e o Diabetes - Instituto de Ensino e Pesquisa Santa Casa BH.pdf": {
+            "source": "Instituto de Ensino e Pesquisa da Santa Casa BH",
+            "license": "Reprodução permitida sem alterações, com citação da fonte",
+            "sourceUrl": "https://diabetes.org.br/e-book/o-agente-comunitario-de-saude-e-o-diabetes/"
+        },
+        "Educação em Diabetes/Orientações nutricionais para analfabetos - Instituto de Ensino e Pesquisa Santa Casa BH.pdf": {
+            "source": "Instituto de Ensino e Pesquisa da Santa Casa BH",
+            "license": "Reprodução permitida sem alterações, com citação da fonte",
+            "sourceUrl": "https://diabetes.org.br/e-book/orientacoes-nutricionais-para-analfabetos/"
+        },
+        "Educação em Diabetes/MANUAL FOTOGRÁFICO de porções alimentares da lista de Substituições de Alimentos Equivalentes - Instituto de Ensino e Pesquisa Santa Casa BH.pdf": {
+            "source": "Instituto de Ensino e Pesquisa da Santa Casa BH",
+            "year": 2018,
+            "sourceUrl": "https://diabetes.org.br/e-book/manual-fotografico-de-porcoes-alimentares-da-lista-de-substituicoes-de-alimentos-equivalentes/"
+        },
+        "Conscientização nas Escolas (para pais)/Desmistificando a alimentação do aluno com diabetes nas escolas - Instituto de Ensino e Pesquisa Santa Casa BH.pdf": {
+            "source": "Instituto de Ensino e Pesquisa da Santa Casa BH",
+            "sourceUrl": "https://diabetes.org.br/e-book/desmistificando-a-alimentacao-do-aluno-com-diabetes-nas-escolas/"
+        },
+        "Área Kids no Diabetes/Sabe o que é diabetes tipo 1 - Atena Editora.pdf": {
+            "title": "Sabe o que é diabetes tipo 1?",
+            "source": "Janisse Medeiros Ferraz (Atena Editora)",
+            "year": 2025,
+            "license": "CC BY-NC-ND 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.pt-br",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/1000315"
+        },
+        "Área Kids no Diabetes/Fanzines para crianças e adolescentes com diabetes tipo 1 - UFRJ.pdf": {
+            "source": "Juliana Caroline Ferreira dos Santos e outros (UFRJ)",
+            "year": 2024,
+            "license": "CC0 (domínio público)",
+            "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/921290"
+        },
+        "Conscientização nas Escolas (para pais)/Bete vai à escola - guia sobre diabetes para a escola - UNESP.pdf": {
+            "title": "DIADIABETE'S: Bete vai à escola (guia sobre diabetes para a escola)",
+            "source": "Linamary Chiti Camargo e Dariel de Carvalho (UNESP)",
+            "year": 2023,
+            "license": "CC BY-NC-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/739628"
+        },
+        "Educação em Diabetes/O que precisamos saber sobre diabetes tipo 1 na infância - UFF.pdf": {
+            "title": "O que precisamos saber sobre diabetes tipo 1 na infância?",
+            "source": "Patricia Carli Morgado e outros (UFF)",
+            "year": 2024,
+            "license": "CC BY-NC 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/747594"
+        },
+        "Educação em Diabetes/Orientações gerais para hiperglicemia e hipoglicemia - UFSC.pdf": {
+            "source": "Joice Cesar de Aguiar Barbosa e outros (UFSC)",
+            "year": 2023,
+            "license": "CC BY-NC-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/719884"
+        },
+        "Educação em Diabetes/Uso correto da nova caneta de insulina do SUS - UFVJM.pdf": {
+            "source": "Ketlen Martins de Matos (UFVJM)",
+            "year": 2025,
+            "license": "CC BY-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/1001061"
+        },
+        "Educação em Diabetes/Recomendações ao utilizar a caneta de insulina - UFRR.pdf": {
+            "source": "Glenda Ramá Oliveira da Luz, Gleidilene Freitas da Silva e Rafaela Nóbrega (UFRR)",
+            "year": 2025,
+            "license": "CC BY-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/1132038"
+        },
+        "Educação em Diabetes/Insulina, você já ouviu falar - UFMA.pdf": {
+            "title": "Insulina: você já ouviu falar?",
+            "source": "Ana Hélia de Lima Sardinha e outros (UFMA)",
+            "year": 2025,
+            "license": "CC BY-NC-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/1130768"
+        },
+        "Educação em Diabetes/Os 7 comportamentos do autocuidado no diabetes - Pimenta Cultural.pdf": {
+            "title": "Os 7 comportamentos do autocuidado no diabetes: da teoria à prática",
+            "source": "Denise Machado Mourão e Edson da Silva (org.), Pimenta Cultural",
+            "year": 2023,
+            "license": "CC BY-NC-ND 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.pt-br",
+            "sourceUrl": "https://zenodo.org/records/7951424"
+        },
+        "Educação em Diabetes/Diabetes, tire de letra - cartilha - UFF.pdf": {
+            "title": "Diabetes: tire de letra (cartilha de orientações)",
+            "source": "Juliane da Silveira Jasmim e Gisella de Carvalho Queluci (UFF)",
+            "year": 2020,
+            "license": "CC BY-NC-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/568889"
+        },
+        "Educação em Diabetes/Diabetes, cuide, controle e viva melhor - UFF.pdf": {
+            "title": "Diabetes: cuide, controle e viva melhor!",
+            "source": "Rayane Cristina de Assis da Silva e outros (UFF)",
+            "year": 2025,
+            "license": "CC BY-NC-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/1000602"
+        },
+        "Educação em Diabetes/Diabetes, previna hoje, viva melhor amanhã - UFF.pdf": {
+            "title": "Diabetes: previna hoje, viva melhor amanhã!",
+            "source": "Rayane Cristina de Assis da Silva e outros (UFF)",
+            "year": 2025,
+            "license": "CC BY-NC-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/1000603"
+        },
+        "Educação em Diabetes/Entendendo a diabetes - revista - UNIRIO.pdf": {
+            "title": "Entendendo a diabetes (revista)",
+            "source": "Yasmin Pereira Said Cunha e outros (EEAP/UNIRIO)",
+            "year": 2024,
+            "license": "CC BY-NC-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/1132246"
+        },
+        "Educação em Diabetes/Guia de autocuidado para pacientes diabéticos e hipertensos - UNAMA.pdf": {
+            "source": "Thais Pereira da Silva (Unama Boa Vista)",
+            "year": 2025,
+            "license": "CC BY-NC-SA 3.0 BR",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/br/",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/1132073"
+        },
+        "Educação em Diabetes/Cartilha Lava-Pés, cuidados com os pés diabéticos - Ministério da Saúde.pdf": {
+            "title": "Cartilha Lava-Pés: cuidados com os pés diabéticos",
+            "source": "Ministério da Saúde",
+            "year": 2026,
+            "license": "CC BY-NC-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br",
+            "sourceUrl": "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/cartilhas/2026/cartilha-lava-pes-cuidados-com-os-pes-diabeticos-2026-24-03.pdf"
+        },
+        "Educação em Diabetes/Pé diabético e seus cuidados - UFAL.pdf": {
+            "source": "José Anderson da Silva Cruz e outros (LAEM/UFAL, Atena Editora)",
+            "year": 2024,
+            "license": "CC BY-NC-ND 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-nd/4.0/deed.pt-br",
+            "sourceUrl": "https://educapes.capes.gov.br/handle/capes/742602"
+        },
+        "Educação em Diabetes/Cuidados obstétricos em diabetes gestacional no Brasil - OPAS.pdf": {
+            "title": "Cuidados obstétricos em diabetes mellitus gestacional no Brasil",
+            "source": "OPAS, Ministério da Saúde, Febrasgo e SBD",
+            "year": 2021,
+            "license": "CC BY-NC-SA 4.0",
+            "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br",
+            "sourceUrl": "https://bvsms.saude.gov.br/bvs/publicacoes/cuidados_obstetricos_diabetes_gestacional_brasil.pdf"
+        }
+    },
+    "links": [
+        {
+            "category": "Educação em Diabetes",
+            "title": "Manual de Contagem de Carboidratos - SBD",
+            "url": "https://diabetes.org.br/wp-content/uploads/2025/10/manual-contagem-carboidratos-web.pdf",
+            "site": "SBD",
+            "note": "A SBD pede nome e e-mail para liberar o download.",
+            "source": "Sociedade Brasileira de Diabetes",
+            "sourceUrl": "https://diabetes.org.br/e-book/manual-de-contagem-de-carboidratos/",
+            "oldFile": "Educação em Diabetes/Ebook - Manual de Contagem de Carboidratos - SBD - 2023.pdf"
+        },
+        {
+            "category": "Educação em Diabetes",
+            "title": "Algoritmo do Pé em Diabetes - SBD",
+            "url": "https://diabetes.org.br/wp-content/uploads/2026/05/cartilha-digital-algoritmo_2026.pdf",
+            "site": "SBD",
+            "source": "Sociedade Brasileira de Diabetes",
+            "oldFile": "Educação em Diabetes/Algoritmo do PÉ em DIABETES - SBD.pdf"
+        },
+        {
+            "category": "Educação em Diabetes",
+            "title": "Autocuidado e Diabetes em tempos de COVID-19 - SBD",
+            "url": "https://diabetes.org.br/wp-content/uploads/2021/05/Autocuidado_e_Diabetes_em_tempos_de_COVID_19_Ebook_SBD.pdf",
+            "site": "SBD",
+            "source": "Sociedade Brasileira de Diabetes",
+            "sourceUrl": "https://diabetes.org.br/e-book/autocuidado-e-diabetes/",
+            "oldFile": "Educação em Diabetes/Autocuidado e Diabetes em tempos de COVID-19 - SBD.pdf"
+        },
+        {
+            "category": "Educação em Diabetes",
+            "title": "Cuidado com os pés - SBD",
+            "url": "https://diabetes.org.br/wp-content/uploads/2021/05/Cuidado_com_os_pes_ebook.pdf",
+            "site": "SBD",
+            "source": "Sociedade Brasileira de Diabetes",
+            "sourceUrl": "https://diabetes.org.br/e-book/cuidado-dos-pes/",
+            "oldFile": "Educação em Diabetes/Cuidado com os pés - SBD.pdf"
+        },
+        {
+            "category": "Educação em Diabetes",
+            "title": "Dia Mundial do Diabetes - Dicas de alimentação - SBD",
+            "url": "https://diabetes.org.br/wp-content/uploads/2021/05/dia-mundial-do-diabetes-orientacoes.pdf",
+            "site": "SBD",
+            "source": "Sociedade Brasileira de Diabetes",
+            "sourceUrl": "https://diabetes.org.br/e-book/dia-mundial-do-diabetes-orientacoes-nutricionais/",
+            "oldFile": "Educação em Diabetes/Dia Mundial do Diabetes - Dicas de alimentação - SBD.pdf"
+        },
+        {
+            "category": "Educação em Diabetes",
+            "title": "Instrumentos para avaliação em diabetes - SBD",
+            "url": "https://diabetes.org.br/wp-content/uploads/2022/12/E-book-Instrumentos-para-avaliacao-em-diabetes-SBD-1.pdf",
+            "site": "SBD",
+            "source": "Sociedade Brasileira de Diabetes",
+            "oldFile": "Educação em Diabetes/Instrumentos para avaliação em diabetes - SBD.pdf"
+        },
+        {
+            "category": "Educação em Diabetes",
+            "title": "Manual de cuidados com os pés para pessoas com diabetes - SBD",
+            "url": "https://diabetes.org.br/wp-content/uploads/2021/12/12_2021_E-book_Manual-de-Cuidados-com-os-Pes-em-tempos-de-Covid-19_SBD-1.pdf",
+            "site": "SBD",
+            "source": "Sociedade Brasileira de Diabetes",
+            "sourceUrl": "https://diabetes.org.br/e-book/cuidados-com-os-pes-em-pessoas-com-diabetes/",
+            "oldFile": "Educação em Diabetes/Manual de cuidados com os pés para pessoas com diabetes - SBD.pdf"
+        },
+        {
+            "category": "Educação em Diabetes",
+            "title": "Tratamento do Diabetes Mellitus Gestacional no Brasil - OPAS e SBD",
+            "url": "https://diabetes.org.br/wp-content/uploads/2021/06/Consenso_Brasileiro_Manejo_DMG_2019.pdf",
+            "site": "SBD",
+            "source": "OPAS, Ministério da Saúde, Febrasgo e SBD",
+            "year": 2019,
+            "sourceUrl": "https://diabetes.org.br/e-book/tratamento-do-diabetes-mellitus-gestacional-no-brasil/",
+            "oldFile": "Educação em Diabetes/Tratamento do Diabetes Mellitus Gestacional no Brasil - SBD.pdf"
+        },
+        {
+            "category": "Educação em Diabetes",
+            "title": "Manual da contagem de carboidratos - ICD",
+            "url": "https://icdrs.org.br/wp-content/uploads/2024/01/Manual_Contagem_de_CHO_site.pdf",
+            "site": "ICD",
+            "siteLabel": "No site do ICD",
+            "source": "Instituto da Criança com Diabetes do RS",
+            "sourceUrl": "https://icdrs.org.br/manuais-e-protocolos/",
+            "oldFile": "Educação em Diabetes/Manual da contagem de carboidratos - ICD.pdf"
+        },
+        {
+            "category": "Conscientização nas Escolas (para pais)",
+            "title": "Diabetes nas escolas: pacote educativo KiDS - IDF",
+            "url": "https://kids.idf.org/media/uploads/2025/04/KiDS_school-pack_BR_final_2024.pdf",
+            "site": "IDF",
+            "note": "Um PDF com 4 partes: equipe da escola, familiares de alunos com diabetes, familiares e alunos.",
+            "source": "Federação Internacional de Diabetes (IDF), programa KiDS",
+            "sourceUrl": "https://kids.idf.org/",
+            "oldFile": [
+                "Conscientização nas Escolas (para pais)/Diabetes nas escolas - para equipe da escola - IDF.pdf",
+                "Conscientização nas Escolas (para pais)/Diabetes nas escolas - para familiares de alunos com diabetes - IDF.pdf",
+                "Conscientização nas Escolas (para pais)/Diabetes nas escolas - para familiares - IDF.pdf"
+            ]
+        },
+        {
+            "category": "Conscientização nas Escolas (para pais)",
+            "title": "Diabetes na escola: manual para a educação física escolar - ICD",
+            "url": "https://icdrs.org.br/wp-content/uploads/2024/12/Manual-Ed-Fisica.pdf",
+            "site": "ICD",
+            "siteLabel": "No site do ICD",
+            "source": "Instituto da Criança com Diabetes do RS",
+            "sourceUrl": "https://icdrs.org.br/manuais-e-protocolos/",
+            "thumbnail": "img/thumbnails/Geradas dinamicamente/Diabetes na escola, manual para a educação física escolar - ICD.png"
+        },
+        {
+            "category": "Área Kids no Diabetes",
+            "title": "Diabetes nas escolas - para alunos - IDF",
+            "url": "https://kids.idf.org/media/uploads/2025/04/KiDS_school-pack_BR_final_2024.pdf",
+            "site": "IDF",
+            "note": "A parte para os alunos é a última do PDF.",
+            "source": "Federação Internacional de Diabetes (IDF), programa KiDS",
+            "sourceUrl": "https://kids.idf.org/",
+            "oldFile": "Área Kids no Diabetes/Diabetes nas escolas - para alunos - IDF.pdf"
+        },
+        {
+            "category": "Área Kids no Diabetes",
+            "title": "Manual da Criança com Diabetes - ICD",
+            "url": "https://icdrs.org.br/wp-content/uploads/2023/04/ICD_Manual_da_Crianca_com_Diabetes.pdf",
+            "site": "ICD",
+            "siteLabel": "No site do ICD",
+            "source": "Instituto da Criança com Diabetes do RS",
+            "sourceUrl": "https://icdrs.org.br/manuais-e-protocolos/",
+            "oldFile": "Área Kids no Diabetes/Manual da Criança com Diabetes - ICD.pdf"
+        },
+        {
+            "category": "Diversos",
+            "title": "Diário de registro de glicemia - ICD",
+            "url": "https://icdrs.org.br/wp-content/uploads/2024/12/Diario-de-Registro-de-Glicemia-2024.pdf",
+            "site": "ICD",
+            "siteLabel": "No site do ICD",
+            "source": "Instituto da Criança com Diabetes do RS",
+            "sourceUrl": "https://icdrs.org.br/manuais-e-protocolos/"
+        },
+        {
+            "category": "Cartões de Identificação",
+            "title": "Cartão de Emergência em Português e Inglês - Medtronic",
+            "url": "https://www.minimed.com/content/dam/documents/marketing-resources/br/pt-br/cart%C3%A3o-de-emerg%C3%AAncia-m%C3%A9dica.pdf",
+            "site": "Medtronic",
+            "source": "Medtronic",
+            "oldFile": "Cartões de Identificação/Cartão de Emergência em Inglês - Medtronic.pdf"
+        }
+    ]
+}

@@ -1,0 +1,14 @@
+<li>
+    <a class="row tone-{{tone}}" href="{{url}}" id="tool-{{id}}"{{#if external}} target="_blank" rel="noopener"{{/if}}>
+        {{#if image}}
+        <span class="row__icon row__icon--logo theme-{{theme}}" style="--logo-bg: {{color}}"><img src="{{image}}" alt="" loading="lazy" width="34" height="34"></span>
+        {{else}}
+        <span class="row__icon">{{icon this.icon}}</span>
+        {{/if}}
+        <span class="row__text">
+            <span class="row__title">{{title}}</span>
+            <span class="row__desc">{{description}}</span>
+        </span>
+        {{#if external}}<span class="row__ext">{{icon "external-link" "ico-sm"}}<span class="sr-only">(abre em outro site)</span></span>{{else}}{{icon "chevron-right" "row__end"}}{{/if}}
+    </a>
+</li>

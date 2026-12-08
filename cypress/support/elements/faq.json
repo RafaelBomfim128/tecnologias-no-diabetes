@@ -1,10 +1,22 @@
 {
-    "hero_div": ".hero",
-    "title_h1": "h1",
-    "desc_p": ".hero > .container-custom:eq(0) p",
+    "hero_div": "#hero-section",
+    "title_h1": "#faq-main-title",
+    "desc_p": "#faq-main-description",
+    "featured_section": "#mais-procuradas",
+    "device_chip_btn": "[data-filter-group=cat]",
+    "subject_chip_btn": "[data-filter-group=sub]",
     "faq_item_div": "[data-cy=faq-item]",
     "faq_question_btn": "[data-cy=faq-question]",
     "faq_answer_div": "[data-cy=faq-answer]",
-    "faq_share_item_a": "[data-cy=faq-link-share]",
-    "faq_share_item_img": "[data-cy=faq-img-link-share]"
+    "faq_vote_div": "[data-cy=faq-vote]",
+    "faq_content_div": ".faq__content",
+    "faq_more_details": "[data-cy=faq-more]",
+    "faq_related_ul": "[data-cy=faq-related]",
+    "faq_group_a": "[data-cy=faq-group]",
+    "faq_copy_link_btn": "[data-copy-link]",
+    "faq_share_btn": "[data-cy=faq-link-share]",
+    "no_results_div": "#no-results",
+    "disclaimer_p": ".faq-disclaimer",
+    "duvida_article": "[data-cy=duvida]",
+    "duvida_title_h1": "#duvida-title"
 }

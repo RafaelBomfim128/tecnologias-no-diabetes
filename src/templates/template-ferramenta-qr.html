@@ -1,0 +1,93 @@
+{{#> layout title=tool.title description=tool.description nav="ferramentas"}}
+<section class="hero-cat dots theme-{{meta.theme}}" style="--cat: {{meta.color}}" id="hero-section">
+    {{> hero-art src=meta.image}}
+    <div class="hero-cat__in">
+        <a class="hero-cat__back" href="ferramentas.html">{{icon "chevron-left" "ico-sm"}}Ferramentas</a>
+        <h1 class="hero-cat__title">{{tool.title}}</h1>
+        <p class="hero-cat__text">{{tool.text}}</p>
+        <p class="hero-cat__count">Funciona no Juggluco</p>
+    </div>
+</section>
+
+<div class="wrap tool-page" data-qr-tool data-kind="{{tool.kind}}" data-file="{{tool.file}}">
+    <div class="note-card tone-high" style="margin-top:1rem">
+        {{icon "smartphone"}}
+        <div>
+            <p><b>Mostre o QR Code em outro aparelho.</b> Abra esta página no computador, num tablet ou em outro celular, e use o celular com o Juggluco só para escanear.</p>
+            <button type="button" class="act act-soft act-sm note-card__act" data-share-page>{{icon "send" "ico-sm"}}<span>Enviar o link desta página</span></button>
+        </div>
+    </div>
+    {{#if tool.warning}}
+    <div class="note-card tone-low" style="margin-top:0.625rem">
+        {{icon "triangle-alert"}}
+        <p>{{tool.warning}}</p>
+    </div>
+    {{/if}}
+
+    <ol class="steps">
+        <li class="step">
+            <div class="step__head"><span class="step__num" aria-hidden="true">1</span><h2 class="step__title">Ache o número</h2></div>
+            <figure class="ref-photo">
+                <img src="{{tool.ref.src}}" alt="{{tool.ref.alt}}" width="{{tool.ref.width}}" height="{{tool.ref.height}}" loading="lazy">
+                <figcaption>{{tool.ref.caption}}</figcaption>
+            </figure>
+        </li>
+
+        <li class="step">
+            <div class="step__head"><span class="step__num" aria-hidden="true">2</span><h2 class="step__title">Digite o número</h2></div>
+            <div class="code-entry{{#if tool.paren}} code-entry--paren{{/if}}">
+                {{#each tool.fields}}
+                <div class="code-field" style="--chars: {{size}}">
+                    <label class="code-field__label" for="{{id}}">{{label}}</label>
+                    <div class="code-field__box">
+                        {{#if paren}}<span class="code-field__paren" aria-hidden="true">(</span>{{/if}}
+                        <input type="text" id="{{id}}" data-qr-field data-len="{{size}}" placeholder="{{placeholder}}" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-describedby="{{id}}-count">
+                        {{#if paren}}<span class="code-field__paren" aria-hidden="true">)</span>{{/if}}
+                        {{icon "circle-check" "code-field__ok"}}
+                    </div>
+                    <span class="code-field__count" id="{{id}}-count" data-qr-count>0 de {{size}}</span>
+                </div>
+                {{/each}}
+            </div>
+            <p class="tool-hint">Pode digitar com espaços: eles são ignorados. As letras ficam maiúsculas sozinhas.</p>
+        </li>
+
+        <li class="step">
+            <div class="step__head"><span class="step__num" aria-hidden="true">3</span><h2 class="step__title">Escaneie com o Juggluco</h2></div>
+            <div class="qr-stage">
+                <div class="qr-frame" data-qr-output aria-live="polite"></div>
+                <p class="qr-missing" data-qr-missing hidden></p>
+                <p class="qr-code-text" data-qr-text hidden></p>
+                <div class="qr-actions" data-qr-actions hidden>
+                    <button type="button" class="act act-primary act-block" data-qr-full>{{icon "maximize-2" "ico-sm"}}<span>Mostrar em tela cheia</span></button>
+                    <div class="qr-actions__row">
+                        <button type="button" class="act act-soft" data-qr-download aria-label="Baixar a imagem do QR Code">{{icon "image-down" "ico-sm"}}<span>Baixar</span></button>
+                        <button type="button" class="act act-soft" data-qr-send hidden aria-label="Enviar a imagem do QR Code">{{icon "send" "ico-sm"}}<span>Enviar</span></button>
+                    </div>
+                    <button type="button" class="link-btn" data-qr-clear>Apagar e digitar de novo</button>
+                </div>
+            </div>
+            <ul class="tips">
+                <li>No Juggluco, toque na opção de escanear o sensor e aponte a câmera para este QR Code.</li>
+                <li>Se a câmera não ler, aumente o brilho da tela e afaste um pouco o celular.</li>
+                <li>Confira o número mostrado embaixo do QR Code com o que está na {{tool.where}}.</li>
+            </ul>
+        </li>
+    </ol>
+
+    <dialog class="qr-full" id="qr-full" aria-labelledby="qr-full-title">
+        <div class="qr-full__in">
+            <h2 class="qr-full__title" id="qr-full-title">{{tool.title}}</h2>
+            <div class="qr-full__code" data-qr-full-output></div>
+            <p class="qr-full__text">Aponte a câmera do Juggluco para o código.</p>
+            <button type="button" class="act act-ghost qr-full__close" data-close>{{icon "x" "ico-sm"}}<span>Fechar</span></button>
+        </div>
+    </dialog>
+</div>
+
+{{#*inline "pageScripts"}}
+<script src="./js/vendor/qrcode.min.js" defer></script>
+<script src="./js/qr-payload.js" defer></script>
+<script src="./js/qr-tool.js" defer></script>
+{{/inline}}
+{{/layout}}

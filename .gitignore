@@ -94,15 +94,7 @@ Thumbs.db
 # Local Netlify folder
 .netlify
 
-# Ignorar todos os arquivos dentro da pasta public
-/public/*
-# Exceto as pastas css e js
-!/public/css
-!/public/img
-!/public/js
-!/public/pdfs
-# Ignorar o arquivo tailwind.css dentro da pasta css
-/public/css/tailwind.css
+# Site gerado pelo build fica em /dist (listado acima). A pasta public só tem arquivos mantidos à mão.
 
 # Cypress specific files and folders
 cypress/screenshots/
@@ -115,3 +107,8 @@ cypress.env.json
 _redirects
 index.js
 temp
+# Cópia local dos dados da planilha e das imagens baixadas (npm run sheets:cache / dev:offline)
+.cache/
+
+# Arquivos que o app do Claude salva nesta pasta (prints e cópias enviadas na conversa)
+/Claude outputs/

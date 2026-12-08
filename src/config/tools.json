@@ -1,0 +1,118 @@
+[
+    {
+        "id": "garantia",
+        "title": "Pedir troca em garantia",
+        "description": "Monta a mensagem para o SAC do sensor com os dados da caixa, pronta para enviar.",
+        "url": "assistente-garantia.html",
+        "icon": "shield-check",
+        "tone": "brand",
+        "external": false,
+        "categories": [
+            "Libre",
+            "Sibionics",
+            "Smart",
+            "Accu-Chek SmartGuide",
+            "Anytime (Yuwell)"
+        ],
+        "group": "sensores"
+    },
+    {
+        "id": "qr-sibionics",
+        "title": "QR Code do Sibionics",
+        "description": "Cria de novo o QR Code da caixa para ler o sensor no Juggluco.",
+        "url": "gerador-qr-code-juggluco-sibionics.html",
+        "icon": "qr-code",
+        "tone": "range",
+        "external": false,
+        "categories": [
+            "Sibionics",
+            "Juggluco (tradicional)",
+            "JugglucoNG"
+        ],
+        "group": "sensores",
+        "image": "img/cat/sibionics.webp",
+        "color": "#06BF9D",
+        "theme": "dark"
+    },
+    {
+        "id": "qr-smart2",
+        "title": "QR Code do Smart 2.0",
+        "description": "Cria o QR Code a partir do número de série para ler no Juggluco.",
+        "url": "gerador-qr-code-juggluco-smart2.html",
+        "icon": "qr-code",
+        "tone": "brand",
+        "external": false,
+        "categories": [
+            "Smart",
+            "Juggluco (tradicional)",
+            "JugglucoNG"
+        ],
+        "group": "sensores",
+        "image": "img/cat/smart.webp",
+        "color": "#0E163B",
+        "theme": "light"
+    },
+    {
+        "id": "testador-nightscout",
+        "title": "Testar meu Nightscout",
+        "description": "Confere se está no ar, se a API Secret está certa e se as glicemias estão chegando.",
+        "url": "testador-nightscout.html",
+        "icon": "activity",
+        "tone": "brand",
+        "external": false,
+        "categories": [
+            "Nightscout"
+        ],
+        "group": "nightscout"
+    },
+    {
+        "id": "glicemias-tabela",
+        "title": "Glicemias em tabela",
+        "description": "Mostra as glicemias de até 3 dias em tabela e gráfico, com opção de PDF.",
+        "url": "visualizador-glicemias-nightscout.html",
+        "icon": "table-2",
+        "tone": "brand",
+        "external": false,
+        "categories": [
+            "Nightscout"
+        ],
+        "group": "nightscout"
+    },
+    {
+        "id": "tndscout",
+        "title": "Painel TnDScout",
+        "description": "Gráficos e relatórios completos do seu Nightscout.",
+        "url": "https://tndscout.vercel.app/",
+        "icon": "droplet",
+        "tone": "low",
+        "external": true,
+        "categories": [
+            "Nightscout"
+        ],
+        "group": "nightscout"
+    },
+    {
+        "id": "vitaldiary",
+        "title": "VitalDiary",
+        "description": "Diário de glicemias, carboidratos e relatórios.",
+        "url": "https://vitaldiary.vercel.app/",
+        "icon": "book-open",
+        "tone": "low",
+        "external": true,
+        "categories": [],
+        "group": "outros"
+    },
+    {
+        "id": "tndscout-cloudflare",
+        "title": "Criar Nightscout grátis",
+        "description": "Cria um Nightscout com um clique usando uma conta na Cloudflare.",
+        "url": "https://tndnightscout.duckdns.org/",
+        "icon": "sparkles",
+        "tone": "high",
+        "external": true,
+        "categories": [
+            "Nightscout"
+        ],
+        "group": "nightscout"
+    }
+]

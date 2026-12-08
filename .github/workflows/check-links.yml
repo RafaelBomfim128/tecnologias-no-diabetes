@@ -1,0 +1,32 @@
+name: Conferir links da planilha
+
+on:
+  schedule:
+    - cron: '17 13 * * 1'   # toda segunda-feira, 10h17 no horário de Brasília
+
+  workflow_dispatch:
+
+jobs:
+
+  links:
+    name: Conferir links
+
+    runs-on: ubuntu-latest
+
+    env:
+      GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+      GOOGLE_CREDENTIALS_BASE64: ${{ secrets.GOOGLE_CREDENTIALS_BASE64 }}
+      CYPRESS_INSTALL_BINARY: 0   # não precisa do Cypress aqui
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.0
+          cache: npm
+
+      - run: npm ci
+
+      - name: Conferir links
+        run: npm run links:check

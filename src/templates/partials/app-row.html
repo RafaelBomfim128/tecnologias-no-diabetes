@@ -1,0 +1,10 @@
+<li>
+    <div class="row app-row" id="app-{{shortPath}}" data-title="{{title}}" data-desc="{{description}}" data-link="{{newLink}}" data-url="{{fullUrl}}" data-action="{{platform.action}}" data-kind="{{platform.label}}" data-icon="download">
+        <span class="row__icon row__icon--logo">{{#if image}}<img src="{{image}}" alt="" loading="lazy" width="34" height="34">{{else}}{{icon platform.icon}}{{/if}}</span>
+        <button type="button" class="row__text row__text-btn" data-open-item aria-label="Detalhes de {{title}}">
+            <span class="row__title">{{title}}</span>
+            <span class="row__desc">{{#if (eq platform.key "apk")}}APK Android{{else}}{{platform.label}}{{/if}}</span>
+        </button>
+        <a class="act act-primary act-sm" href="{{fullUrl}}" target="_blank" rel="noopener">{{icon "download" "ico-sm"}}{{platform.action}}</a>
+    </div>
+</li>

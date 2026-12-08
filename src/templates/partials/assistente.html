@@ -1,0 +1,54 @@
+{{!-- Assistente com IA ("Pergunte ao TnD"). Só aparece quando está ligado em src/config/assistente.json.
+     Script: public/js/assistente.js. Backend: POST /api/assistente (repositório tecnologias-no-diabetes-back). --}}
+<button type="button" class="ask-fab" data-ask-open hidden aria-haspopup="dialog" data-cy="ask-open">
+    {{icon "sparkles"}}<span>Pergunte ao TnD</span>
+</button>
+
+<dialog class="ask-dlg" id="ask-dialog" aria-labelledby="ask-title">
+    <div class="ask-dlg__bar">
+        <button type="button" class="icon-btn" data-close aria-label="Voltar">{{icon "chevron-left"}}</button>
+        <h2 class="ask-dlg__title" id="ask-title">{{icon "sparkles" "ico-sm"}}Pergunte ao TnD</h2>
+        <button type="button" class="icon-btn ask-dlg__close" data-close aria-label="Fechar o assistente" data-cy="ask-close">{{icon "x"}}</button>
+    </div>
+
+    <div class="ask-dlg__body" id="ask-log" aria-live="polite">
+        <div class="ask-intro" data-ask-intro>
+            <p class="ask-intro__text">Escreva sua dúvida sobre sensores, apps, celular, relógio ou Nightscout. Eu procuro a resposta nas páginas do site.</p>
+            <p class="ask-intro__label">Exemplos</p>
+            <div class="ask-examples">
+                <button type="button" class="chip" data-ask-example>Como acompanhar meu filho no meu celular?</button>
+                <button type="button" class="chip" data-ask-example>O sensor perdeu o sinal</button>
+                <button type="button" class="chip" data-ask-example>Onde baixo o xDrip?</button>
+            </div>
+            <div class="callout callout--warn ask-notice">
+                <p>As respostas tratam da tecnologia. Decisões sobre o tratamento são com a equipe de saúde. <strong>Em emergência, ligue 192.</strong></p>
+            </div>
+            <p class="ask-intro__small">As respostas são feitas por inteligência artificial a partir do site e podem ter erros: confira na página indicada. Não escreva nomes, telefones ou dados de saúde de ninguém. As perguntas ficam guardadas por 90 dias, sem identificar quem perguntou, para melhorarmos o site.</p>
+        </div>
+    </div>
+
+    {{!-- "Não sou um robô" (Turnstile): aparece no meio do painel assim que ele abre, enquanto não há passe
+         (a primeira vez na aba). Quase sempre a Cloudflare aprova sozinha em 1 ou 2 segundos e o cartão fecha;
+         se ela pedir o toque, a caixinha já está na frente. O formulário fica travado enquanto isso. --}}
+    <div class="ask-verify" data-ask-verify aria-hidden="true" data-cy="ask-verify">
+        <div class="ask-verify__card" role="group" aria-labelledby="ask-verify-title">
+            <span class="ask-verify__icon">{{icon "shield-check"}}</span>
+            <p class="ask-verify__title" id="ask-verify-title">Confirmando que você é uma pessoa</p>
+            <p class="ask-verify__text">Leva só um instante e protege o assistente gratuito contra robôs. Se aparecer a caixinha, toque nela.</p>
+            <div class="ask-turnstile" id="ask-turnstile"></div>
+        </div>
+    </div>
+
+    <form class="ask-form" data-ask-form action="javascript:void(0)">
+        <div class="ask-form__row">
+            <label class="sr-only" for="ask-input">Sua pergunta</label>
+            <textarea id="ask-input" class="ask-input" rows="2" maxlength="300" placeholder="Escreva sua pergunta" enterkeyhint="send" data-cy="ask-input"></textarea>
+            <button type="submit" class="act act-primary ask-send" aria-label="Enviar a pergunta" data-cy="ask-send">{{icon "send"}}</button>
+        </div>
+        <p class="ask-form__hint" data-ask-hint hidden></p>
+    </form>
+</dialog>
+<script>
+    window.env = Object.assign(window.env || {}, { ASSISTENTE_SITEKEY: "{{assistente.siteKey}}" });
+</script>
+<script src="./js/assistente.js" defer></script>

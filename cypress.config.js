@@ -1,5 +1,4 @@
 const { defineConfig } = require("cypress");
-const cypressSplit = require("cypress-split");
 const { beforeRunHook, afterRunHook } = require('cypress-mochawesome-reporter/lib');
 require('dotenv').config();
 const { removeDirectory } = require('cypress-delete-downloads-folder');
@@ -19,7 +18,6 @@ module.exports = defineConfig({
     e2e: {
         setupNodeEvents(on, config) {
             require('cypress-mochawesome-reporter/plugin')(on)
-            cypressSplit(on, config)
             on('task', {
                 getSheetData(range) {
                     const readSheetData = require('./src/utils/readSheetData');
@@ -47,6 +45,6 @@ module.exports = defineConfig({
         defaultCommandTimeout: 20000,
         requestTimeout: 20000,
         responseTimeout: 20000,
-        video: true
+        video: false
     },
-});
+});

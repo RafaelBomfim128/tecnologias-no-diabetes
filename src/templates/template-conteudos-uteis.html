@@ -1,222 +1,63 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="smooth-scroll">
+{{#> layout title=meta.title description=meta.description nav="mais"}}
+<section class="hero-cat dots theme-{{meta.theme}}" style="--cat: {{meta.color}}" id="hero-section-pdfs">
+    {{> hero-art src=meta.image}}
+    <div class="hero-cat__in">
+        <a class="hero-cat__back" href="conteudos-uteis-categorias.html" id="return-index-pdfs">{{icon "chevron-left" "ico-sm"}}Materiais</a>
+        <h1 class="hero-cat__title" id="pdfs-main-title">{{meta.title}}</h1>
+        {{#if meta.description}}<p class="hero-cat__text" id="pdfs-main-description">{{meta.description}}</p>{{/if}}
+        <p class="hero-cat__count" id="total-pdfs">{{plural count "material" "materiais"}}</p>
+        <form class="field" role="search" action="javascript:void(0)" data-filter-form>
+            <label class="sr-only" for="search-bar">Buscar nesta página</label>
+            {{icon "search"}}
+            <input type="search" id="search-bar" placeholder="Buscar nesta página" autocomplete="off" enterkeyhint="search" data-filter-input>
+        </form>
+    </div>
+</section>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{title}} - Tecnologias no Diabetes</title>
-    <meta name="description" content="{{description}}">
-    <link rel="icon" type="image/png" href="./img/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg" />
-    <link rel="shortcut icon" href="./img/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./img/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Tecnologias no Diabetes" />
-    <link rel="manifest" href="./img/site.webmanifest" />
-    <link rel="stylesheet" href="./css/tailwind.css">
-    <link rel="stylesheet" href="./css/geral.css">
-    <script id="theme-init-script">
-        (function () {
-            try {
-                if (localStorage.getItem('theme') === 'night') {
-                    document.documentElement.classList.add('night');
-                }
-            } catch (e) {}
-        })();
-    </script>
-</head>
-
-<body class="bg-gray-50" id="main-container-pdfs">
-    {{> view-counter }}
-    {{> menu }}
-    
-    <main class="min-h-screen">
-        <!-- Breadcrumb -->
-        <div class="bg-white border-b">
-            <div class="container-custom py-3">
-                <nav class="flex items-center text-sm text-gray-600" aria-label="Breadcrumb">
-                    <a href="index.html" class="hover:text-diabetes-primary transition-colors">
-                        <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                        </svg>
-                        Início
-                    </a>
-                    <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                    </svg>
-                    <a href="conteudos-uteis-categorias.html" class="hover:text-diabetes-primary transition-colors" id="return-index-pdfs">
-                        Materiais Educativos
-                    </a>
-                    <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                    </svg>
-                    <span class="text-diabetes-primary font-medium">{{title}}</span>
-                </nav>
-            </div>
+<div class="wrap" data-filter-scope>
+    {{#each sections}}
+    <section class="{{#if title}}sec{{/if}}" style="{{#unless title}}margin-top:1rem;{{/unless}}" data-filter-section{{#if title}} aria-labelledby="mat-sec-{{@index}}"{{/if}}>
+        {{#if title}}
+        <div class="sec__head">
+            <h2 class="sec__title" id="mat-sec-{{@index}}">{{title}}</h2>
+            <a class="sec__link" href="{{url}}">Abrir</a>
         </div>
-
-        {{> notificacoes }}
-
-        <!-- Hero Section -->
-        <div class="hero mb-12 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0d9488] to-[#06b6d4] shadow-2xl mx-4 md:mx-auto md:max-w-7xl animate-fade-in" id="hero-section-pdfs">
-            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"></div>
-            
-            <div class="container-custom relative z-10 md:py-20 text-center max-w-5xl mx-auto pl-0 pr-0">
-                <div class="w-14 h-14 mx-auto mb-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white shadow-lg animate-bounce">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                    </svg>
-                </div>
-                
-                <h1 id="pdfs-main-title" class="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight text-white animate-slide-up">
-                    {{title}}
-                </h1>
-                
-                <p id="pdfs-main-description" class="text-sm md:text-xl mb-8 text-teal-50 max-w-2xl mx-auto leading-relaxed animate-slide-up" style="animation-delay: 0.1s;">
-                    {{description}}
-                </p>
-                
-                <div class="flex flex-wrap justify-center gap-2 sm:gap-3 text-xs md:text-sm animate-slide-up" style="animation-delay: 0.2s;">
-                    <div class="flex items-center bg-white/10 backdrop-blur-md border border-white/10 rounded-full px-3.5 py-1.5 text-white font-medium shadow-sm">
-                        <svg class="w-4 h-4 mr-1.5 text-teal-300" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/>
-                        </svg>
-                        <span>PDFs Verificados</span>
-                    </div>
-                    <div class="flex items-center bg-white/10 backdrop-blur-md border border-white/10 rounded-full px-3.5 py-1.5 text-white font-medium shadow-sm">
-                        <svg class="w-4 h-4 mr-1.5 text-emerald-300" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                        </svg>
-                        <span>Downloads Seguros</span>
-                    </div>
-                    <div class="flex items-center bg-white/10 backdrop-blur-md border border-white/10 rounded-full px-3.5 py-1.5 text-white font-medium shadow-sm">
-                        <svg class="w-4 h-4 mr-1.5 text-cyan-300" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"/>
-                        </svg>
-                        <span id="total-pdfs">{{pdfs.length}} Materiais</span>
+        {{/if}}
+        <div class="grid-2" data-filter-list id="recursos-{{@index}}">
+            {{#each items}}
+            <article class="mat" id="card-pdf-inner-{{@../index}}-{{@index}}" data-search="{{search}}" data-filters="all" data-title="{{displayTitle}}">
+                <a class="mat__thumb" href="{{url}}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                    <img src="{{thumbnail}}" alt="" loading="lazy" width="300" height="300">
+                    <span class="tut__kind">{{icon this.icon}}{{kindLabel}}</span>
+                </a>
+                <div class="tut__body">
+                    <h3 class="tut__title" id="pdf-title-{{@../index}}-{{@index}}">{{displayTitle}}</h3>
+                    {{#if link}}
+                    <p class="dl__meta">{{icon "external-link" "ico-sm"}}{{siteLabel}}</p>
+                    {{#if note}}<p class="mat__note">{{note}}</p>{{/if}}
+                    {{else}}
+                    {{#if sizeLabel}}<p class="dl__meta">{{icon "download" "ico-sm"}}{{sizeLabel}}</p>{{/if}}
+                    {{/if}}
+                    {{#if credit}}
+                    <p class="mat__credit" id="pdf-credit-{{@../index}}-{{@index}}">
+                        <span>Fonte: {{#if credit.sourceUrl}}<a href="{{credit.sourceUrl}}" target="_blank" rel="noopener">{{credit.source}}</a>{{else}}{{credit.source}}{{/if}}{{credit.yearLabel}}</span>
+                        {{#if credit.license}}<span>Licença: {{#if credit.licenseUrl}}<a href="{{credit.licenseUrl}}" target="_blank" rel="noopener license">{{credit.license}}</a>{{else}}{{credit.license}}{{/if}}</span>{{/if}}
+                    </p>
+                    {{/if}}
+                    <div class="card-actions">
+                        <a class="act act-primary" href="{{url}}" target="_blank" rel="noopener" id="open-pdf-{{@../index}}-{{@index}}">{{icon this.icon "ico-sm"}}{{action}}</a>
+                        {{#unless link}}<a class="act act-ghost act-square" href="{{url}}" download id="download-pdf-{{@../index}}-{{@index}}" aria-label="Baixar {{displayTitle}}">{{icon "download"}}</a>{{/unless}}
                     </div>
                 </div>
-            </div>
+            </article>
+            {{/each}}
         </div>
+    </section>
+    {{/each}}
 
-        <!-- Search Bar -->
-        <section class="container-custom py-8">
-            <div class="max-w-2xl mx-auto mb-4 mt-4 animate-slide-up">
-                <form id="search-form" action="javascript:void(0);" class="relative" aria-label="Pesquisar materiais">
-                    <div class="relative">
-                        <input 
-                            type="text" 
-                            id="search-bar" 
-                            placeholder="🔍 Pesquise por título do material..." 
-                            aria-label="Pesquisar materiais"
-                            class="input pl-12 text-base"
-                        />
-                    </div>
-                </form>
-            </div>
-
-            <!-- PDFs Grid -->
-            <div id='recursos' class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-6">
-                {{#each pdfs}}
-                <div class="animate-scale-in" style="animation-delay: {{@index}}00ms;" id="card-pdf-{{@index}}">
-                    <div class="card premium-card group rounded-2xl flex flex-col h-full" id="card-pdf-inner-{{@index}}">
-                        <a href="{{this.url}}" target="_blank" class="block overflow-hidden rounded-t-2xl bg-gray-50/50 border-b border-gray-100 h-40 sm:h-48 flex items-center justify-center relative" id="open-pdf-{{@index}}">
-                            <img src="{{this.thumbnail}}" 
-                                 class="pdf-thumbnail w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" 
-                                 alt="Prévia de {{this.title}}" 
-                                 id="pdf-thumbnail-{{@index}}">
-                        </a>
-                        <div class="p-3 sm:p-4 flex-1 flex flex-col justify-between" id="card-pdf-body-{{@index}}">
-                            <div class="flex-grow mb-3">
-                                          <a href="{{this.url}}" 
-                                              class="block sm:text-sm font-bold text-gray-800 hover:text-teal-600 transition-colors whitespace-normal break-words leading-tight" 
-                                              target="_blank" 
-                                              id="pdf-title-{{@index}}">
-                                    {{this.title}}
-                                </a>
-                            </div>
-                            <div class="mt-auto">
-                                          <a href="{{this.url}}" 
-                                              download 
-                                              class="w-full inline-flex items-center justify-center gap-1.5 text-white bg-teal-500 hover:bg-teal-600 rounded-xl py-2 px-3 font-bold transition-all shadow-sm hover:shadow-md active:scale-95 group/btn" 
-                                              id="download-pdf-{{@index}}">
-                                    <svg class="w-3.5 h-3.5 group-hover/btn:animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                    </svg>
-                                    <span>Baixar</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {{/each}}
-            </div>
-        </section>
-
-        <!-- Disclaimer Section -->
-        <section class="container-custom py-8">
-            <div class="bg-gradient-to-r from-teal-50/50 to-cyan-50/50 border border-teal-100/80 rounded-2xl p-6 md:p-8 shadow-sm" id="pdfs-disclaimer-box">
-                <div class="flex items-start gap-4">
-                    <div class="flex-shrink-0 w-10 h-10 bg-teal-100 rounded-full flex items-center justify-center">
-                        <svg class="w-6 h-6 text-teal-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="disclaimer-title text-xl font-bold text-gray-800 mb-2" id="pdfs-disclaimer-title">
-                            Transparência e Responsabilidade
-                        </h3>
-                        <p class="disclaimer-body text-gray-700 leading-relaxed text-sm md:text-base" id="pdfs-disclaimer-body">
-                            Os materiais aqui disponibilizados têm como único objetivo auxiliar pessoas no controle e manejo do diabetes. 
-                            Este é um projeto realizado por nossa equipe, totalmente sem fins lucrativos, com o intuito de compartilhar informações úteis e acessíveis. 
-                            Ressaltamos que boa parte destes materiais são de acesso público, e, nos casos de conteúdos de autoria particular, solicitamos e obtivemos 
-                            autorização prévia dos respectivos proprietários para disponibilizá-los. Caso algum conteúdo precise ser removido por qualquer motivo, 
-                            comprometemo-nos a retirá-lo do ar imediatamente, respeitando a autoria e os direitos associados.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    {{> social-media }}
-    {{> footer }}
-    
-    <script>
-        window.env = {
-            API_BASE_URL: "{{apiBaseUrl}}",
-            API_KEY: "{{apiKey}}",
-            MOST_RECENT_NOTIFICATION_ID: "{{mostRecentNotificationId}}",
-        };
-    </script>
-    <script src="./js/geral.js"></script>
-    <script src="./js/barra-pesquisa.js"></script>
-    
-    <style>
-        .premium-card {
-            background: #ffffff;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            z-index: 1;
-            align-items: stretch !important; /* Force internal containers to fill full card width */
-        }
-        
-        .premium-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 25px -5px rgba(13, 148, 136, 0.1), 0 10px 10px -5px rgba(13, 148, 136, 0.04);
-            border-color: rgba(13, 148, 136, 0.2);
-        }
-
-        .pdf-thumbnail {
-            object-fit: contain !important;
-            height: 100% !important;
-            width: 100% !important;
-            padding: 10px;
-        }
-
-        #recursos a {
-            font-size: 0.9rem;
-        }
-    </style>
-</body>
-</html>
+    <div class="empty" id="no-results" hidden>
+        <strong>Nenhum material encontrado</strong>
+        Tente outra palavra ou <a href="#" data-open-search>busque no site todo</a>.
+    </div>
+</div>
+{{/layout}}

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+{{> head}}
+</head>
+<body class="tnd page-{{nav}}">
+{{> menu}}
+<main id="conteudo">
+{{> @partial-block}}
+</main>
+{{> footer}}
+{{#if assistente.ativo}}{{> assistente}}{{/if}}
+{{#> pageScripts}}{{/pageScripts}}
+</body>
+</html>

@@ -1,0 +1,12 @@
+{{#> layout title="Sem internet" description="Você está sem internet." nav="offline"}}
+<div class="wrap offline">
+    <div class="offline__icon">{{icon "wifi-off" "ico-xl"}}</div>
+    <h1 class="offline__title">Você está sem internet</h1>
+    <p class="offline__text">Esta página ainda não foi aberta neste aparelho, por isso não dá para mostrar agora. As páginas que você já visitou continuam abrindo mesmo sem internet.</p>
+    <div class="offline__actions">
+        <button type="button" class="act act-primary act-block act-lg" onclick="location.reload()">{{icon "refresh-cw" "ico-sm"}}<span>Tentar de novo</span></button>
+        <a class="act act-soft act-block" href="index.html">{{icon "house" "ico-sm"}}<span>Ir para o início</span></a>
+    </div>
+    <p class="tool-hint">Vídeos, downloads e as ferramentas do Nightscout precisam de internet.</p>
+</div>
+{{/layout}}
