@@ -2842,6 +2842,9 @@ html.night {
   .ask-links { margin: 0.75rem 0 0; }
   .ask-group { margin-top: 0.75rem; }
   .ask-search { margin-top: 0.75rem; }
+  /* Opções de uma pergunta de volta, para tocar */
+  .ask-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .ask-options .chip { text-align: left; white-space: normal; height: auto; min-height: 2.75rem; }
   /* Resposta geral (a IA sem o site): borda de atenção e aviso no topo */
   .ask-answer--general { border-color: rgb(var(--high)); }
   .ask-general-notice { margin-bottom: 0.75rem; font-size: 0.9375rem; }
