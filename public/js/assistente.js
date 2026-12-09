@@ -124,11 +124,13 @@
     }
 
     // auth: { passe } (já verificado antes) ou { token } (do Turnstile)
-    function askBody(question, auth, previous) {
+    // general: a pessoa tocou em "Ver uma resposta geral" (a IA responde sem o site)
+    function askBody(question, auth, previous, general) {
         var body = { pergunta: question };
         if (auth && auth.passe) body.passe = auth.passe;
         else body.token = (auth && auth.token) || '';
         if (previous && previous.length) body.anteriores = previous.slice(-MAX_PREVIOUS);
+        if (general) body.geral = true;
         return body;
     }
 
@@ -137,6 +139,24 @@
         var body = { ajudou: helpful };
         if (typeof record === 'string' && /^[0-9a-f-]{36}$/i.test(record)) body.registro = record;
         return body;
+    }
+
+    // O que acompanha o texto da resposta. Quando o assistente devolve uma pergunta (pedeContexto: falta saber
+    // o aparelho, o app ou onde o erro aparece), vai só o texto: botões, grupo e "Isso ajudou?" ficam para a resposta.
+    // podeGeral: o site não tem a resposta, então aparece "Ver uma resposta geral". geral: é essa resposta,
+    // que vem com o aviso de que não está no site e não foi revisada.
+    function answerExtras(data) {
+        var asking = !!(data && data.pedeContexto);
+        var general = !!(data && data.geral);
+        return {
+            asking: asking,
+            links: !asking && !!(data && data.links && data.links.length),
+            group: !asking && !!(data && data.grupo),
+            search: !asking && !!(data && data.origem === 'guiado'),
+            vote: !asking,
+            offerGeneral: !asking && !general && !!(data && data.podeGeral),
+            generalNotice: general
+        };
     }
 
     // O passe só é usado se ainda faltar mais de 1 minuto para vencer
@@ -166,6 +186,7 @@
         var log = document.getElementById('ask-log');
         var form = dialog.querySelector('[data-ask-form]');
         var input = document.getElementById('ask-input');
+        var basePlaceholder = input.placeholder;
         var send = dialog.querySelector('.ask-send');
         var hint = dialog.querySelector('[data-ask-hint]');
         var intro = dialog.querySelector('[data-ask-intro]');
@@ -185,6 +206,8 @@
 
         var WAIT_HTML = '<p class="ask-wait">' + TND.icon('loader-circle', 'ico-sm ask-spin') + 'Procurando no site…</p>';
         var VERIFY_HTML = '<p class="ask-wait">' + TND.icon('shield-check', 'ico-sm') + 'Confirmando que você é uma pessoa… Depois eu procuro a resposta.</p>';
+        var WAIT_GENERAL_HTML = '<p class="ask-wait">' + TND.icon('loader-circle', 'ico-sm ask-spin') + 'Montando uma resposta geral…</p>';
+        var waitingHtml = WAIT_HTML;
 
         // Cartão "Confirmando que você é uma pessoa" no meio do painel, com o formulário travado.
         // Abre junto com o painel (quando ainda não há passe) e fecha sozinho quando a Cloudflare confirma;
@@ -195,7 +218,7 @@
                 verify.classList.toggle('is-open', open);
                 verify.setAttribute('aria-hidden', String(!open));
             }
-            if (waitingBox) waitingBox.innerHTML = open ? VERIFY_HTML : WAIT_HTML;
+            if (waitingBox) waitingBox.innerHTML = open ? VERIFY_HTML : waitingHtml;
             updateControls();
             if (!open && dialog.open && !busy) setTimeout(function () { input.focus(); }, 30);
         }
@@ -293,35 +316,67 @@
                 TND.icon('search', 'ico-sm') + '<span>Buscar no site</span></button>';
         }
 
-        function renderAnswer(box, data, question) {
-            var html = '<div class="ask-answer__text">' + formatAnswer(data.texto, data.links, data.grupo) + '</div>';
-            if (data.links && data.links.length) {
+        // As perguntas anteriores vão no botão "Ver uma resposta geral" (e no "Tentar de novo" dela)
+        function contextAttr(context) {
+            return ' data-ask-context="' + TND.escapeHtml(JSON.stringify(context || [])) + '"';
+        }
+
+        function readContext(el) {
+            try {
+                var c = JSON.parse(el.getAttribute('data-ask-context') || '[]');
+                return Array.isArray(c) ? c.filter(function (x) { return typeof x === 'string'; }) : [];
+            } catch (e) { return []; }
+        }
+
+        function generalButton(question, context) {
+            return '<ul class="rows ask-links ask-general-offer"><li><button type="button" class="row" data-ask-general="' + TND.escapeHtml(question) + '"' +
+                contextAttr(context) + ' data-cy="ask-general"><span class="row__icon">' + TND.icon('sparkles') + '</span>' +
+                '<span class="row__text"><span class="row__title">Ver uma resposta geral</span>' +
+                '<span class="row__desc">A IA responde com o que sabe, sem o site. Não é revisada pelos admins.</span></span>' +
+                TND.icon('chevron-right', 'row__end') + '</button></li></ul>';
+        }
+
+        var GENERAL_NOTICE_HTML = '<div class="callout callout--warn ask-general-notice"><p><strong>Resposta geral, fora do site.</strong> ' +
+            'Feita pela IA com o que ela sabe, sem revisão dos admins. Pode ter erros: confirme no grupo antes de mudar algo.</p></div>';
+
+        function renderAnswer(box, data, question, context) {
+            var extras = answerExtras(data);
+            var html = (extras.generalNotice ? GENERAL_NOTICE_HTML : '') +
+                '<div class="ask-answer__text">' + formatAnswer(data.texto, data.links, data.grupo) + '</div>';
+            // Pergunta de volta: o campo convida a responder ali mesmo
+            input.placeholder = extras.asking ? 'Responda aqui…' : basePlaceholder;
+            if (extras.links) {
                 html += '<ul class="rows ask-links">' + data.links.map(function (l) {
                     return '<li><a class="row" href="' + TND.escapeHtml(siteHref(l.url)) + '"><span class="row__icon">' + TND.icon('file-text') + '</span>' +
                         '<span class="row__text"><span class="row__title">' + TND.escapeHtml(l.titulo) + '</span><span class="row__desc">Abrir no site</span></span>' +
                         TND.icon('chevron-right', 'row__end') + '</a></li>';
                 }).join('') + '</ul>';
             }
-            if (data.grupo) {
+            if (extras.offerGeneral) html += generalButton(question, context);
+            if (extras.group) {
                 html += '<a class="wa-card ask-group" href="' + TND.escapeHtml(siteHref(data.grupo.url)) + '" target="_blank" rel="noopener">' +
                     '<span class="wa-card__icon">' + TND.icon('message-circle') + '</span><span class="wa-card__text">' +
                     '<span class="wa-card__title">Não resolveu? Pergunte no grupo ' + TND.escapeHtml(data.grupo.titulo) + '</span>' +
                     '<span class="wa-card__desc">Outras famílias e os admins ajudam no WhatsApp.</span></span></a>';
             }
-            if (data.origem === 'guiado') html += searchButton(question);
-            var record = typeof data.registro === 'string' ? ' data-ask-record="' + TND.escapeHtml(data.registro) + '"' : '';
-            html += '<div class="ask-vote" data-ask-vote' + record + '><span>Isso ajudou?</span>' +
-                '<button type="button" class="act act-soft" data-ask-helpful="1">' + TND.icon('thumbs-up', 'ico-sm') + 'Sim</button>' +
-                '<button type="button" class="act act-soft" data-ask-helpful="0">' + TND.icon('thumbs-down', 'ico-sm') + 'Não</button></div>';
-            box.className = 'ask-answer';
+            if (extras.search) html += searchButton(question);
+            if (extras.vote) {
+                var record = typeof data.registro === 'string' ? ' data-ask-record="' + TND.escapeHtml(data.registro) + '"' : '';
+                html += '<div class="ask-vote" data-ask-vote' + record + '><span>Isso ajudou?</span>' +
+                    '<button type="button" class="act act-soft" data-ask-helpful="1">' + TND.icon('thumbs-up', 'ico-sm') + 'Sim</button>' +
+                    '<button type="button" class="act act-soft" data-ask-helpful="0">' + TND.icon('thumbs-down', 'ico-sm') + 'Não</button></div>';
+            }
+            box.className = 'ask-answer' + (extras.generalNotice ? ' ask-answer--general' : '');
             box.innerHTML = html;
         }
 
-        function renderError(box, status, body, question) {
+        // generalContext: o erro foi no pedido da resposta geral; o "Tentar de novo" pede a resposta geral de novo
+        function renderError(box, status, body, question, generalContext) {
             var e = errorMessage(status, body);
+            var retryGeneral = generalContext ? ' data-ask-retry-general' + contextAttr(generalContext) : '';
             box.className = 'ask-answer ask-answer--error';
             box.innerHTML = '<p>' + TND.escapeHtml(e.text) + '</p>' +
-                (e.retry ? '<button type="button" class="act act-primary ask-retry" data-ask-retry="' + TND.escapeHtml(question) + '" data-cy="ask-retry">' +
+                (e.retry ? '<button type="button" class="act act-primary ask-retry" data-ask-retry="' + TND.escapeHtml(question) + '"' + retryGeneral + ' data-cy="ask-retry">' +
                     TND.icon('rotate-ccw', 'ico-sm') + '<span>Tentar de novo</span></button>' : '') +
                 (e.search ? searchButton(question) : '');
         }
@@ -338,18 +393,39 @@
             busy = true;
             if (intro) intro.hidden = true;
             append('<p>' + TND.escapeHtml(q) + '</p>', 'ask-question');
+            waitingHtml = WAIT_HTML;
             var box = append(ts.verifying ? VERIFY_HTML : WAIT_HTML, 'ask-answer');
             waitingBox = box;
             updateControls();
             input.value = '';
 
             var context = previous.slice();
-            credentials().then(function (auth) {
-                return post(q, auth, context).then(function (res) {
+            request(q, context, false, box).then(function (ok) {
+                if (ok) previous = rememberQuestion(previous, q);
+            });
+        }
+
+        // "Ver uma resposta geral": a mesma pergunta, com as mesmas anteriores, pedindo a resposta sem o site.
+        // Não entra de novo nas anteriores (já entrou quando foi perguntada). Devolve false se já havia um pedido.
+        function askGeneral(q, context) {
+            if (busy) return false;
+            busy = true;
+            waitingHtml = WAIT_GENERAL_HTML;
+            var box = append(ts.verifying ? VERIFY_HTML : WAIT_GENERAL_HTML, 'ask-answer');
+            waitingBox = box;
+            updateControls();
+            request(q, context, true, box);
+            return true;
+        }
+
+        // Manda a pergunta, mostra a resposta (ou o erro) no "box" e devolve true quando veio resposta
+        function request(q, context, general, box) {
+            return credentials().then(function (auth) {
+                return post(q, auth, context, general).then(function (res) {
                     // Passe recusado (serviço reiniciou, trocou de rede…): volta ao Turnstile uma vez
                     if (res.status === 403 && auth.passe) {
                         savePass(null);
-                        return verifiedToken().then(function (token) { return post(q, { token: token }, context); });
+                        return verifiedToken().then(function (token) { return post(q, { token: token }, context, general); });
                     }
                     return res;
                 });
@@ -357,27 +433,24 @@
                 waitingBox = null;
                 var body = res.body;
                 if (body && body.passe) savePass(body.passe);
-                if (res.status === 200 && body && body.texto) {
-                    renderAnswer(box, body, q);
-                    previous = rememberQuestion(previous, q);
-                } else {
-                    renderError(box, res.status, body, q);
-                }
-            }).then(function () {
+                var ok = !!(res.status === 200 && body && body.texto);
+                if (ok) renderAnswer(box, body, q, context);
+                else renderError(box, res.status, body, q, general ? context : null);
                 busy = false;
                 updateControls();
                 box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                return ok;
             });
         }
 
         // Devolve { status, body }; status 0 quando não houve resposta (sem internet, demora)
-        function post(q, auth, context) {
+        function post(q, auth, context, general) {
             var controller = typeof AbortController === 'function' ? new AbortController() : null;
             var timer = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
             return fetch(base + '/api/assistente', {
                 method: 'POST',
                 headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
-                body: JSON.stringify(askBody(q, auth, context)),
+                body: JSON.stringify(askBody(q, auth, context, general)),
                 signal: controller ? controller.signal : undefined
             }).then(function (r) {
                 clearTimeout(timer);
@@ -448,11 +521,26 @@
             var example = e.target.closest('[data-ask-example]');
             if (example) { ask(example.textContent); return; }
 
+            var general = e.target.closest('[data-ask-general]');
+            if (general) {
+                // Some o botão (a resposta geral aparece logo abaixo) e pede a resposta sem o site
+                if (askGeneral(general.getAttribute('data-ask-general'), readContext(general))) {
+                    var offer = general.closest('.ask-general-offer');
+                    if (offer) offer.remove();
+                }
+                return;
+            }
+
             var retry = e.target.closest('[data-ask-retry]');
             if (retry) {
                 if (busy) return;
                 // Tira a tentativa que falhou e manda a mesma pergunta de novo, sem precisar digitar
                 var failed = retry.closest('.ask-answer');
+                if (retry.hasAttribute('data-ask-retry-general')) {
+                    if (failed) failed.remove();
+                    askGeneral(retry.getAttribute('data-ask-retry'), readContext(retry));
+                    return;
+                }
                 var asked = failed && failed.previousElementSibling;
                 if (asked && asked.classList.contains('ask-question')) asked.remove();
                 if (failed) failed.remove();
@@ -488,6 +576,7 @@
         rememberQuestion: rememberQuestion,
         askBody: askBody,
         voteBody: voteBody,
+        answerExtras: answerExtras,
         usablePass: usablePass
     };
 }));

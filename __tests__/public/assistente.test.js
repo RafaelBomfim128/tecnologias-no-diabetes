@@ -78,6 +78,13 @@ describe('assistente: conversa', () => {
             pergunta: 'e com o juggluco?', passe: 'p1', anteriores: ['como conectar o smart']
         });
     });
+
+    test('"Ver uma resposta geral" manda a mesma pergunta com geral: true', () => {
+        expect(A.askBody('erro 500 no nightscout', { passe: 'p1' }, ['meu nightscout parou'], true)).toEqual({
+            pergunta: 'erro 500 no nightscout', passe: 'p1', anteriores: ['meu nightscout parou'], geral: true
+        });
+        expect(A.askBody('erro 500 no nightscout', { passe: 'p1' }, [], false)).not.toHaveProperty('geral');
+    });
 });
 
 describe('assistente: voto', () => {
@@ -86,6 +93,34 @@ describe('assistente: voto', () => {
         expect(A.voteBody(false, id)).toEqual({ ajudou: false, registro: id });
         expect(A.voteBody(true, null)).toEqual({ ajudou: true });
         expect(A.voteBody(true, '<script>')).toEqual({ ajudou: true });
+    });
+});
+
+describe('assistente: o que acompanha a resposta', () => {
+    const grupo = { titulo: 'Libre', url: `${SITE}grupo-libre` };
+    const links = [{ titulo: 'Como calibrar', url: `${SITE}duvida-calibrar.html` }];
+
+    const comum = { asking: false, links: false, group: true, search: false, vote: true, offerGeneral: false, generalNotice: false };
+
+    test('resposta comum: botões, grupo e "Isso ajudou?"', () => {
+        expect(A.answerExtras({ texto: 'x', links, grupo, origem: 'ia' })).toEqual({ ...comum, links: true });
+    });
+
+    test('só links (sem IA): também o "Buscar no site"', () => {
+        expect(A.answerExtras({ texto: 'x', links: [], grupo, origem: 'guiado' })).toEqual({ ...comum, search: true });
+    });
+
+    test('pergunta de volta (pedeContexto): só o texto, sem grupo e sem "Isso ajudou?"', () => {
+        expect(A.answerExtras({ texto: 'Onde aparece esse erro 502?', links, grupo, origem: 'fixa', pedeContexto: true }))
+            .toEqual({ asking: true, links: false, group: false, search: false, vote: false, offerGeneral: false, generalNotice: false });
+    });
+
+    test('site sem a resposta (podeGeral): oferece "Ver uma resposta geral"', () => {
+        expect(A.answerExtras({ texto: 'Não encontrei no site.', links: [], grupo, origem: 'ia', podeGeral: true })).toEqual({ ...comum, offerGeneral: true });
+    });
+
+    test('a resposta geral vem com o aviso e não oferece outra resposta geral', () => {
+        expect(A.answerExtras({ texto: 'O erro 500…', links: [], grupo, origem: 'ia', geral: true, podeGeral: true })).toEqual({ ...comum, generalNotice: true });
     });
 });
 
