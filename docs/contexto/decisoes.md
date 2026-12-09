@@ -56,6 +56,7 @@ O histórico completo do redesign está no documento "Plano de modernização do
 
 ### Dados e privacidade
 - **Sem IP guardado.** Os contadores ficam numa tabela `contadores` do Supabase, só com totais. Os votos do "Isso ajudou?" também não guardam quem votou.
+- **Conversa com o assistente ligada por um número aleatório (10/12/2026).** Antes, cada pergunta ao assistente ficava solta no Supabase, sem nada que a ligasse às outras. Para entender onde ele se perde, o Rafael decidiu ligar as perguntas da mesma conversa (coluna `conversa`, consulta `assistente_conversas`). O número é aleatório, criado quando a página abre e guardado só na memória dela: não identifica a pessoa e não liga visitas diferentes. Continua sem IP e com a mesma limpeza e os mesmos 90 dias.
 - **Conversas dos grupos não entram em nenhum lugar.** Nem no repositório, nem na planilha, nem no FAQ. Só dúvidas agregadas, sem nomes, telefones ou detalhes de saúde.
 
 ### Conteúdo e site

@@ -14,7 +14,7 @@
     'use strict';
 
     var SITE = 'https://tecnologiasnodiabetes.com.br/';
-    var MIN = 3;
+    var MIN = 1; // "1" pode ser a resposta a uma pergunta de volta (antes eram 3 letras)
     var MAX = 300;
     var TIMEOUT_MS = 45000;
     var TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tndTurnstileReady';
@@ -103,7 +103,7 @@
 
     // Mensagem para cada erro da API (status HTTP; 0 = sem internet ou demorou demais)
     function errorMessage(status, body) {
-        if (status === 400) return { text: 'Escreva a pergunta com 3 a 300 letras.', search: false };
+        if (status === 400) return { text: 'Escreva a pergunta com até 300 letras.', search: false };
         if (status === 429) return { text: 'Muitas perguntas seguidas. Espere alguns minutos ou procure na busca do site.', search: true };
         if (status === 403 && body && body.error === 'verificacao') return { text: 'Não consegui confirmar que a pergunta veio de uma pessoa. Toque em "Tentar de novo": a pergunta já está guardada.', search: false, retry: true };
         if (status === 503) return { text: 'O assistente está fora do ar agora. Procure na busca do site.', search: true };
@@ -116,22 +116,58 @@
         return t.length >= MIN && t.length <= MAX ? t : null;
     }
 
-    // Perguntas anteriores da conversa que vão junto com a próxima (só as perguntas, só as 2 últimas),
+    // Perguntas anteriores da conversa que vão junto com a próxima (só as perguntas, só as 5 últimas),
     // para o assistente entender continuações como "e com o Juggluco?". Ficam só na memória da página.
-    var MAX_PREVIOUS = 2;
+    var MAX_PREVIOUS = 5;
+
+    // Número aleatório da conversa: liga as perguntas dela no registro do backend, para ver a conversa inteira.
+    // Fica só na memória da página (não vai para o aparelho): outra visita é outra conversa.
+    function newConversationId(cryptoImpl) {
+        var c = cryptoImpl || (typeof crypto !== 'undefined' ? crypto : null);
+        if (!c) return null;
+        if (typeof c.randomUUID === 'function') return c.randomUUID();
+        if (typeof c.getRandomValues !== 'function') return null;
+        var b = c.getRandomValues(new Uint8Array(16));
+        b[6] = (b[6] & 0x0f) | 0x40;
+        b[8] = (b[8] & 0x3f) | 0x80;
+        var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+        return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+    }
     function rememberQuestion(previous, question) {
         return previous.concat([question]).slice(-MAX_PREVIOUS);
     }
 
     // auth: { passe } (já verificado antes) ou { token } (do Turnstile)
     // general: a pessoa tocou em "Ver uma resposta geral" (a IA responde sem o site)
-    function askBody(question, auth, previous, general) {
+    // last: a última resposta mostrada ({ texto, pedeContexto }), para o assistente saber o que perguntou
+    // e entender um "1" ou "a segunda". Não vai na resposta geral (é a mesma pergunta de novo).
+    // conversation: número aleatório da conversa (newConversationId)
+    function askBody(question, auth, previous, general, last, conversation) {
         var body = { pergunta: question };
         if (auth && auth.passe) body.passe = auth.passe;
         else body.token = (auth && auth.token) || '';
         if (previous && previous.length) body.anteriores = previous.slice(-MAX_PREVIOUS);
         if (general) body.geral = true;
+        else if (last && typeof last.texto === 'string' && last.texto) {
+            body.ultimaResposta = { texto: last.texto.slice(0, 1500), pedeContexto: !!last.pedeContexto };
+        }
+        if (conversation) body.conversa = conversation;
         return body;
+    }
+
+    // Pergunta de volta com opções em lista ("- Nightscout", "1. App oficial"): as opções viram botões
+    // de tocar e saem do texto. Sem lista, fica só o texto (a pessoa escreve a resposta).
+    function splitOptions(text) {
+        var intro = [];
+        var options = [];
+        String(text || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (line) {
+            var m = line.match(/^\s*(?:[-*•]|\d{1,2}[.)])\s+(.+?)\s*$/);
+            var option = m && m[1].replace(/\*\*/g, '').trim();
+            if (option) options.push(option);
+            else intro.push(line);
+        });
+        if (options.length < 2) return { intro: String(text || ''), options: [] };
+        return { intro: intro.join('\n').replace(/\n{3,}/g, '\n\n').trim(), options: options.slice(0, 6) };
     }
 
     // "Isso ajudou?": o número do registro (aleatório, vem do backend) liga o voto à pergunta guardada
@@ -193,6 +229,8 @@
         var verify = dialog.querySelector('[data-ask-verify]');
         var busy = false;
         var previous = [];
+        var lastAnswer = null; // última resposta mostrada: vai junto na próxima pergunta
+        var conversationId = newConversationId(); // uma por página aberta
         var pass = loadPass();
         var waitingBox = null;
         var ts = { widget: null, token: null, failed: false, loading: null, verifying: false };
@@ -341,8 +379,15 @@
 
         function renderAnswer(box, data, question, context) {
             var extras = answerExtras(data);
+            // Pergunta de volta com opções: as opções viram botões (tocar é mais fácil que digitar "1")
+            var split = extras.asking ? splitOptions(data.texto) : { intro: data.texto, options: [] };
             var html = (extras.generalNotice ? GENERAL_NOTICE_HTML : '') +
-                '<div class="ask-answer__text">' + formatAnswer(data.texto, data.links, data.grupo) + '</div>';
+                '<div class="ask-answer__text">' + formatAnswer(split.intro, data.links, data.grupo) + '</div>';
+            if (split.options.length) {
+                html += '<div class="ask-options" data-cy="ask-options">' + split.options.map(function (o) {
+                    return '<button type="button" class="chip" data-ask-option="' + TND.escapeHtml(o) + '">' + TND.escapeHtml(o) + '</button>';
+                }).join('') + '</div>';
+            }
             // Pergunta de volta: o campo convida a responder ali mesmo
             input.placeholder = extras.asking ? 'Responda aqui…' : basePlaceholder;
             if (extras.links) {
@@ -385,7 +430,7 @@
             if (busy) return;
             var q = validQuestion(question);
             if (!q) {
-                hint.textContent = 'Escreva a pergunta com 3 a 300 letras.';
+                hint.textContent = 'Escreva a pergunta com até 300 letras.';
                 hint.hidden = false;
                 return;
             }
@@ -400,7 +445,7 @@
             input.value = '';
 
             var context = previous.slice();
-            request(q, context, false, box).then(function (ok) {
+            request(q, context, false, box, lastAnswer).then(function (ok) {
                 if (ok) previous = rememberQuestion(previous, q);
             });
         }
@@ -419,13 +464,13 @@
         }
 
         // Manda a pergunta, mostra a resposta (ou o erro) no "box" e devolve true quando veio resposta
-        function request(q, context, general, box) {
+        function request(q, context, general, box, last) {
             return credentials().then(function (auth) {
-                return post(q, auth, context, general).then(function (res) {
+                return post(q, auth, context, general, last).then(function (res) {
                     // Passe recusado (serviço reiniciou, trocou de rede…): volta ao Turnstile uma vez
                     if (res.status === 403 && auth.passe) {
                         savePass(null);
-                        return verifiedToken().then(function (token) { return post(q, { token: token }, context, general); });
+                        return verifiedToken().then(function (token) { return post(q, { token: token }, context, general, last); });
                     }
                     return res;
                 });
@@ -434,7 +479,10 @@
                 var body = res.body;
                 if (body && body.passe) savePass(body.passe);
                 var ok = !!(res.status === 200 && body && body.texto);
-                if (ok) renderAnswer(box, body, q, context);
+                if (ok) {
+                    renderAnswer(box, body, q, context);
+                    lastAnswer = { texto: body.texto, pedeContexto: !!body.pedeContexto };
+                }
                 else renderError(box, res.status, body, q, general ? context : null);
                 busy = false;
                 updateControls();
@@ -444,13 +492,13 @@
         }
 
         // Devolve { status, body }; status 0 quando não houve resposta (sem internet, demora)
-        function post(q, auth, context, general) {
+        function post(q, auth, context, general, last) {
             var controller = typeof AbortController === 'function' ? new AbortController() : null;
             var timer = setTimeout(function () { if (controller) controller.abort(); }, TIMEOUT_MS);
             return fetch(base + '/api/assistente', {
                 method: 'POST',
                 headers: { 'x-api-key': key, 'Content-Type': 'application/json' },
-                body: JSON.stringify(askBody(q, auth, context, general)),
+                body: JSON.stringify(askBody(q, auth, context, general, last, conversationId)),
                 signal: controller ? controller.signal : undefined
             }).then(function (r) {
                 clearTimeout(timer);
@@ -521,6 +569,16 @@
             var example = e.target.closest('[data-ask-example]');
             if (example) { ask(example.textContent); return; }
 
+            // Opção de uma pergunta de volta: manda o texto dela como resposta (os botões somem)
+            var option = e.target.closest('[data-ask-option]');
+            if (option) {
+                if (busy) return;
+                var options = option.closest('.ask-options');
+                ask(option.getAttribute('data-ask-option'));
+                if (options) options.remove();
+                return;
+            }
+
             var general = e.target.closest('[data-ask-general]');
             if (general) {
                 // Some o botão (a resposta geral aparece logo abaixo) e pede a resposta sem o site
@@ -576,6 +634,8 @@
         rememberQuestion: rememberQuestion,
         askBody: askBody,
         voteBody: voteBody,
+        splitOptions: splitOptions,
+        newConversationId: newConversationId,
         answerExtras: answerExtras,
         usablePass: usablePass
     };

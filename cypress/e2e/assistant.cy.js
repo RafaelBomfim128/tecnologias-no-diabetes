@@ -42,7 +42,9 @@ describe('Assistente com IA', function () {
         visitWithFakeTurnstile()
         skipIfOff(this)
         cy.intercept('POST', '**/api/assistente', req => {
-            expect(req.body).to.deep.equal({ pergunta: 'O sensor perdeu o sinal', token: 'token-de-teste' })
+            const { conversa, ...resto } = req.body
+            expect(resto).to.deep.equal({ pergunta: 'O sensor perdeu o sinal', token: 'token-de-teste' })
+            expect(conversa).to.match(/^[0-9a-f-]{36}$/)
             req.reply({
                 texto: `1. Ligue o Bluetooth.\n2. Deixe o celular perto.\n\nVeja: ${SITE}faq.html`,
                 links: [{ titulo: 'Perguntas frequentes', url: `${SITE}faq.html` }],
@@ -191,6 +193,50 @@ describe('Assistente com IA', function () {
         cy.wait('@ask').then(() => expect(bodies[1].anteriores).to.deep.equal(['Esse erro 502 refere a que?']))
         cy.get('.ask-answer').last().should('contain', 'Isso ajudou?').find('.ask-group').should('exist')
         cy.get('[data-cy="ask-input"]').should('not.have.attr', 'placeholder', 'Responda aqui…')
+    })
+
+    it('opções da pergunta de volta viram botões; tocar ou escrever "1" responde, com a última resposta junto', function () {
+        visitWithFakeTurnstile()
+        skipIfOff(this)
+        const PERGUNTA = 'Esse erro aparece no:\n1. App oficial\n2. xDrip\n3. Juggluco'
+        const bodies = []
+        cy.intercept('POST', '**/api/assistente', req => {
+            bodies.push(req.body)
+            // O backend de verdade manda o passe junto com a primeira resposta
+            const passe = bodies.length === 1 ? { passe: { valor: 'passe-de-teste', expiraEm: Date.now() + 30 * 60000 } } : {}
+            if (bodies.length === 1 || bodies.length === 3) {
+                req.reply({ texto: PERGUNTA, links: [], grupo: null, origem: 'ia', modelo: 'gemma', categoria: 'pedir_contexto', pedeContexto: true, ...passe })
+            } else {
+                req.reply({ texto: 'Resposta de teste.', links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
+            }
+        }).as('ask')
+        openAssistant()
+        cy.get('[data-cy="ask-input"]').type('deu erro no smart{enter}')
+        cy.wait('@ask')
+        cy.get('[data-cy="ask-options"] [data-ask-option]').should('have.length', 3).first().should('have.text', 'App oficial')
+        cy.get('.ask-answer').last().find('ol').should('not.exist')
+        cy.get('[data-ask-option]').contains('xDrip').click()
+        cy.wait('@ask').then(() => {
+            expect(bodies[1].pergunta).to.equal('xDrip')
+            expect(bodies[1].anteriores).to.deep.equal(['deu erro no smart'])
+            expect(bodies[1].ultimaResposta).to.deep.equal({ texto: PERGUNTA, pedeContexto: true })
+        })
+        cy.get('[data-cy="ask-options"]').should('not.exist')
+        cy.get('.ask-question').last().should('contain', 'xDrip')
+
+        // Escrever só "1" também vale (antes o campo pedia 3 letras)
+        cy.get('[data-cy="ask-input"]').type('deu erro de novo{enter}')
+        cy.wait('@ask')
+        cy.get('[data-cy="ask-input"]').type('1{enter}')
+        cy.wait('@ask').then(() => {
+            expect(bodies[3].pergunta).to.equal('1')
+            expect(bodies[3].anteriores).to.deep.equal(['deu erro no smart', 'xDrip', 'deu erro de novo'])
+            expect(bodies[3].ultimaResposta.pedeContexto).to.equal(true)
+            // A mesma conversa: o mesmo número em todas as perguntas
+            expect(bodies[0].conversa).to.match(/^[0-9a-f-]{36}$/)
+            expect(new Set(bodies.map(b => b.conversa)).size).to.equal(1)
+        })
+        cy.get('.ask-answer').last().should('contain', 'Resposta de teste')
     })
 
     it('site sem a resposta: "Ver uma resposta geral" pede a mesma pergunta sem o site e mostra o aviso', function () {

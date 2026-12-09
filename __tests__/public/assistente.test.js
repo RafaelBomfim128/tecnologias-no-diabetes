@@ -43,8 +43,9 @@ describe('assistente: resposta formatada', () => {
 });
 
 describe('assistente: pergunta e erros', () => {
-    test('a pergunta precisa ter de 3 a 300 letras', () => {
-        expect(A.validQuestion('  oi ')).toBeNull();
+    test('a pergunta precisa ter de 1 a 300 letras ("1" responde a uma pergunta de volta)', () => {
+        expect(A.validQuestion('   ')).toBeNull();
+        expect(A.validQuestion(' 1 ')).toBe('1');
         expect(A.validQuestion('a'.repeat(301))).toBeNull();
         expect(A.validQuestion('  o sensor   perdeu o sinal ')).toBe('o sensor perdeu o sinal');
     });
@@ -66,10 +67,24 @@ describe('assistente: pergunta e erros', () => {
 });
 
 describe('assistente: conversa', () => {
-    test('guarda só as 2 últimas perguntas', () => {
+    test('guarda só as 5 últimas perguntas', () => {
         let anteriores = [];
-        ['primeira', 'segunda', 'terceira'].forEach(q => { anteriores = A.rememberQuestion(anteriores, q); });
-        expect(anteriores).toEqual(['segunda', 'terceira']);
+        ['1ª', '2ª', '3ª', '4ª', '5ª', '6ª'].forEach(q => { anteriores = A.rememberQuestion(anteriores, q); });
+        expect(anteriores).toEqual(['2ª', '3ª', '4ª', '5ª', '6ª']);
+    });
+
+    test('cada conversa tem um número aleatório, que vai junto com as perguntas', () => {
+        const formato = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+        const um = A.newConversationId();
+        expect(um).toMatch(formato);
+        expect(A.newConversationId()).not.toBe(um);
+        // Navegador sem randomUUID (celular antigo): monta o número com getRandomValues
+        const antigo = A.newConversationId({ getRandomValues: a => require('crypto').getRandomValues(a) });
+        expect(antigo).toMatch(formato);
+        expect(A.newConversationId({})).toBeNull();
+        expect(A.askBody('1', { passe: 'p1' }, [], false, null, um).conversa).toBe(um);
+        expect(A.askBody('1', { passe: 'p1' }, [], true, null, um).conversa).toBe(um);
+        expect(A.askBody('1', { passe: 'p1' }, [], false, null, null)).not.toHaveProperty('conversa');
     });
 
     test('a primeira pergunta vai sozinha; as seguintes levam as anteriores', () => {
@@ -84,6 +99,15 @@ describe('assistente: conversa', () => {
             pergunta: 'erro 500 no nightscout', passe: 'p1', anteriores: ['meu nightscout parou'], geral: true
         });
         expect(A.askBody('erro 500 no nightscout', { passe: 'p1' }, [], false)).not.toHaveProperty('geral');
+    });
+
+    test('a última resposta vai junto (menos na resposta geral)', () => {
+        const last = { texto: 'Onde aparece?\n- Nightscout\n- xDrip', pedeContexto: true };
+        expect(A.askBody('1', { passe: 'p1' }, ['deu erro'], false, last)).toEqual({
+            pergunta: '1', passe: 'p1', anteriores: ['deu erro'], ultimaResposta: last
+        });
+        expect(A.askBody('1', { passe: 'p1' }, ['deu erro'], true, last)).not.toHaveProperty('ultimaResposta');
+        expect(A.askBody('x', { passe: 'p1' }, [], false, { texto: 'a'.repeat(2000) }).ultimaResposta.texto).toHaveLength(1500);
     });
 });
 
@@ -117,6 +141,17 @@ describe('assistente: o que acompanha a resposta', () => {
 
     test('site sem a resposta (podeGeral): oferece "Ver uma resposta geral"', () => {
         expect(A.answerExtras({ texto: 'Não encontrei no site.', links: [], grupo, origem: 'ia', podeGeral: true })).toEqual({ ...comum, offerGeneral: true });
+    });
+
+    test('pergunta de volta com lista: as opções saem do texto para virar botões', () => {
+        expect(A.splitOptions('Onde aparece esse erro 502?\n- Nightscout\n- **xDrip**\nSe for outro lugar, escreva.')).toEqual({
+            intro: 'Onde aparece esse erro 502?\nSe for outro lugar, escreva.',
+            options: ['Nightscout', 'xDrip']
+        });
+        expect(A.splitOptions('Esse erro aparece no:\n1. App oficial\n2. xDrip\n3. Juggluco').options).toEqual(['App oficial', 'xDrip', 'Juggluco']);
+        // Sem lista (ou com um item só): fica tudo no texto
+        expect(A.splitOptions('Qual é o seu sensor?')).toEqual({ intro: 'Qual é o seu sensor?', options: [] });
+        expect(A.splitOptions('Qual?\n- só um')).toEqual({ intro: 'Qual?\n- só um', options: [] });
     });
 
     test('a resposta geral vem com o aviso e não oferece outra resposta geral', () => {
