@@ -237,7 +237,8 @@
         var conversationId = newConversationId(); // uma por página aberta
         var pass = loadPass();
         var waitingBox = null;
-        var ts = { widget: null, token: null, failed: false, loading: null, verifying: false };
+        // round: conta as confirmações pedidas, para o fechamento atrasado do cartão não fechar uma confirmação nova
+        var ts = { widget: null, token: null, failed: false, loading: null, verifying: false, round: 0 };
 
         // Formulário travado enquanto espera a resposta (só o botão) ou a confirmação do "não sou um robô" (tudo)
         function updateControls() {
@@ -303,8 +304,11 @@
                     callback: function (token) {
                         ts.token = token;
                         ts.failed = false;
-                        // Deixa o "Sucesso!" da Cloudflare aparecer um instante antes de fechar
-                        setTimeout(function () { if (ts.token) showVerify(false); }, 400);
+                        // Deixa o "Sucesso!" da Cloudflare aparecer um instante antes de fechar.
+                        // Não olha o token: uma pergunta esperando já pode ter usado o token nesse meio-tempo
+                        // (era o que deixava o cartão preso na tela). Só não fecha se outra confirmação começou.
+                        var round = ts.round;
+                        setTimeout(function () { if (ts.verifying && ts.round === round) showVerify(false); }, 400);
                     },
                     'expired-callback': function () { ts.token = null; },
                     'unsupported-callback': verificationFailed,
@@ -316,6 +320,7 @@
         // Começa a confirmação já com o cartão na frente (painel aberto sem passe, ou precisa de um token novo)
         function verifyNow() {
             if (ts.token) return;
+            ts.round += 1;
             ts.failed = false;
             showVerify(true);
             if (ts.widget !== null) resetTurnstile();
