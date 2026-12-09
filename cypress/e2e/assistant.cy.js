@@ -155,6 +155,36 @@ describe('Assistente com IA', function () {
             expect(bodies[1].token).to.equal('token-de-teste')
         })
         cy.window().then(win => expect(win.sessionStorage.getItem('tnd-assistente-passe')).to.equal(null))
+        // Depois da confirmação, o cartão some e dá para continuar a conversa
+        cy.get('[data-cy="ask-verify"]').should('not.be.visible')
+        cy.get('[data-cy="ask-input"]').should('not.be.disabled')
+    })
+
+    it('passe vence no meio da conversa: confirma de novo, o cartão some e a resposta chega', function () {
+        // O passe vale mais 3 s além da margem de 1 minuto que o site deixa de folga
+        visitWithFakeTurnstile('/', { manual: true, pass: { valor: 'passe-curto', expiraEm: Date.now() + 63000 } })
+        skipIfOff(this)
+        const bodies = []
+        cy.intercept('POST', '**/api/assistente', req => {
+            bodies.push(req.body)
+            req.reply({ texto: `Resposta ${bodies.length}.`, links: [], grupo: null, origem: 'ia', modelo: 'gemma' })
+        }).as('ask')
+        cy.get('[data-cy="ask-open"]').click()
+        cy.get('[data-cy="ask-input"]').should('not.be.disabled').type('como calibrar o sensor{enter}')
+        cy.get('.ask-answer').last().should('contain', 'Resposta 1.')
+        cy.wait(3500) // o passe venceu
+
+        cy.get('[data-cy="ask-input"]').type('e no juggluco?{enter}')
+        cy.get('[data-cy="ask-verify"]').should('be.visible')
+        // A pessoa toca na caixinha: a pergunta que esperava usa o token na hora, e o cartão precisa fechar assim mesmo
+        cy.window().then(win => win.__turnstileOptions.callback('token-novo'))
+        cy.get('.ask-answer').last().should('contain', 'Resposta 2.')
+        cy.get('[data-cy="ask-verify"]').should('not.be.visible')
+        cy.get('[data-cy="ask-input"]').should('not.be.disabled')
+        cy.wrap(bodies).should('have.length', 2).then(() => {
+            expect(bodies[0].passe).to.equal('passe-curto')
+            expect(bodies[1].token).to.equal('token-novo')
+        })
     })
 
     it('sem o assistente no ar, oferece a busca do site com a pergunta', function () {
