@@ -152,6 +152,12 @@ describe('assistente: o que acompanha a resposta', () => {
         // Sem lista (ou com um item só): fica tudo no texto
         expect(A.splitOptions('Qual é o seu sensor?')).toEqual({ intro: 'Qual é o seu sensor?', options: [] });
         expect(A.splitOptions('Qual?\n- só um')).toEqual({ intro: 'Qual?\n- só um', options: [] });
+        // Lista de perguntas (a IA perguntou várias coisas): tocar seria a pessoa perguntando à IA, então fica texto
+        const perguntas = '- Qual é o sensor?\n- Qual é o aplicativo?\n- Qual é a mensagem de erro que aparece?';
+        expect(A.splitOptions(perguntas)).toEqual({ intro: perguntas, options: [] });
+        expect(A.splitOptions('Me conte:\n- Qual é o sensor?\n- Qual é o app?').options).toEqual([]);
+        // Opções sem a pergunta antes: a pessoa não saberia o que está escolhendo
+        expect(A.splitOptions('- Libre\n- Smart').options).toEqual([]);
     });
 
     test('a resposta geral vem com o aviso e não oferece outra resposta geral', () => {

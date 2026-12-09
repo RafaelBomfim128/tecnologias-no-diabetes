@@ -157,6 +157,8 @@
 
     // Pergunta de volta com opções em lista ("- Nightscout", "1. App oficial"): as opções viram botões
     // de tocar e saem do texto. Sem lista, fica só o texto (a pessoa escreve a resposta).
+    // Só vira botão o que é resposta: se a lista tem perguntas ("- Qual é o sensor?") ou não há a pergunta
+    // antes dela, fica tudo como texto (tocar em "Qual é o sensor?" seria a pessoa perguntando à IA).
     function splitOptions(text) {
         var intro = [];
         var options = [];
@@ -166,8 +168,10 @@
             if (option) options.push(option);
             else intro.push(line);
         });
-        if (options.length < 2) return { intro: String(text || ''), options: [] };
-        return { intro: intro.join('\n').replace(/\n{3,}/g, '\n\n').trim(), options: options.slice(0, 6) };
+        var introText = intro.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+        var questions = options.some(function (o) { return /\?$/.test(o); });
+        if (options.length < 2 || questions || !introText) return { intro: String(text || ''), options: [] };
+        return { intro: introText, options: options.slice(0, 6) };
     }
 
     // "Isso ajudou?": o número do registro (aleatório, vem do backend) liga o voto à pergunta guardada
