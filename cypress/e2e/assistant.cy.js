@@ -168,6 +168,61 @@ describe('Assistente com IA', function () {
         cy.get('#global-search').should('have.value', 'como calibrar o sensor')
     })
 
+    it('pergunta de volta: só o texto; a resposta vai com a pergunta anterior', function () {
+        visitWithFakeTurnstile()
+        skipIfOff(this)
+        const bodies = []
+        cy.intercept('POST', '**/api/assistente', req => {
+            bodies.push(req.body)
+            if (bodies.length === 1) {
+                req.reply({ texto: 'Onde aparece esse erro 502? Por exemplo: no Nightscout ou no app do sensor.', links: [], grupo: null, origem: 'fixa', categoria: 'pedir_contexto', pedeContexto: true, registro: '0b6c1e2a-1111-4222-8333-944455556666' })
+            } else {
+                req.reply({ texto: 'Resposta de teste.', links: [], grupo: { titulo: 'Libre (1 e 2)', url: `${SITE}grupo-libre` }, origem: 'ia', modelo: 'gemma' })
+            }
+        }).as('ask')
+        openAssistant()
+        cy.get('[data-cy="ask-input"]').type('Esse erro 502 refere a que?{enter}')
+        cy.wait('@ask')
+        cy.get('.ask-answer').last().should('contain', 'Onde aparece esse erro 502?')
+            .and('not.contain', 'Isso ajudou?')
+            .find('.ask-group, .ask-links').should('not.exist')
+        cy.get('[data-cy="ask-input"]').should('have.attr', 'placeholder', 'Responda aqui…')
+        cy.get('[data-cy="ask-input"]').type('no nightscout{enter}')
+        cy.wait('@ask').then(() => expect(bodies[1].anteriores).to.deep.equal(['Esse erro 502 refere a que?']))
+        cy.get('.ask-answer').last().should('contain', 'Isso ajudou?').find('.ask-group').should('exist')
+        cy.get('[data-cy="ask-input"]').should('not.have.attr', 'placeholder', 'Responda aqui…')
+    })
+
+    it('site sem a resposta: "Ver uma resposta geral" pede a mesma pergunta sem o site e mostra o aviso', function () {
+        visitWithFakeTurnstile()
+        skipIfOff(this)
+        const bodies = []
+        cy.intercept('POST', '**/api/assistente', req => {
+            bodies.push(req.body)
+            if (bodies.length === 1) {
+                req.reply({ texto: 'Não encontrei isso no site.', links: [], grupo: { titulo: 'Tecnologias no Diabetes 2', url: `${SITE}grupo-geral` }, origem: 'ia', modelo: 'gemma', podeGeral: true })
+            } else {
+                req.reply({ texto: 'O erro 500 costuma ser um problema no servidor do Nightscout.', links: [], grupo: { titulo: 'Tecnologias no Diabetes 2', url: `${SITE}grupo-geral` }, origem: 'ia', modelo: 'gemma', categoria: 'conhecimento_geral', geral: true, registro: '0b6c1e2a-1111-4222-8333-944455556666' })
+            }
+        }).as('ask')
+        openAssistant()
+        cy.get('[data-cy="ask-input"]').type('o que pode ser erro 500 no nightscout{enter}')
+        cy.wait('@ask')
+        cy.get('[data-cy="ask-general"]').should('be.visible').and('contain', 'Ver uma resposta geral').click()
+        cy.wait('@ask').then(() => {
+            expect(bodies[1].pergunta).to.equal('o que pode ser erro 500 no nightscout')
+            expect(bodies[1].geral).to.equal(true)
+            expect(bodies[1]).to.not.have.property('anteriores')
+        })
+        cy.get('[data-cy="ask-general"]').should('not.exist')
+        cy.get('.ask-question').should('have.length', 1)
+        cy.get('.ask-answer--general').should('contain', 'Resposta geral, fora do site')
+            .and('contain', 'servidor do Nightscout')
+            .and('contain', 'Isso ajudou?')
+            .find('.ask-group').should('exist')
+        cy.get('.ask-answer--general [data-cy="ask-general"]').should('not.exist')
+    })
+
     it('sem internet, mostra o aviso e não trava a página', function () {
         visitWithFakeTurnstile()
         skipIfOff(this)
