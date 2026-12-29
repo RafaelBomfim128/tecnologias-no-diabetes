@@ -81,13 +81,13 @@
         },
         {
             "name": "JugglucoNG",
-            "title": "JugglucoNG",
+            "title": "Glucy (antigo JugglucoNG)",
             "group": "apps",
             "description": "A versão nova do Juggluco, com visual moderno.",
             "image": "img/cat/jugglucong.webp",
             "color": "#A8C6F4",
             "theme": "dark",
-            "match": ["jugglucong"]
+            "match": ["jugglucong", "glucy"]
         },
         {
             "name": "Juggluco (tradicional)",

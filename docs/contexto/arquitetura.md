@@ -68,6 +68,8 @@ Todas na raiz de `dist/`, com o mesmo nome do endereço público: `index.html`, 
 - `warranty-message.js` e `warranty-tool.js`: assistente de troca em garantia (`assistente-garantia.html`, link curto `/garantia`). A pessoa escolhe o sensor, o problema e preenche lote, série, datas e onde comprou; o site monta a mensagem e abre o WhatsApp (`wa.me/55...?text=`), a ligação (`tel:`) ou o e-mail (`mailto:` com assunto) do fabricante, conforme o canal principal da aba Atendimento. Nada é enviado ao backend: o rascunho fica só no aparelho (`localStorage`, chave `garantiaRascunho`) até "Apagar tudo". A mensagem pode ser editada e os botões passam a usar o texto editado. `?sensor=<nome>` já marca o sensor. `warranty-message.js` também é usado no build (números de WhatsApp e telefone) e tem teste.
 - `nightscout-common.js`, `ns-ui.js`, `ns-tester.js`, `ns-viewer.js`: testador de Nightscout e glicemias em tabela. Guardam endereço e API Secret no aparelho (`nightscout_url`, `nightscout_secret`). Quando o Nightscout bloqueia o navegador (CORS), o pedido passa pelo proxy do backend, com a API Secret em SHA-1.
 - `quiz.js`: dois quizzes, Diabetes e Tecnologias no diabetes (campo `quiz` gerado pela coluna I da aba Quiz). A pessoa escolhe o quiz; cada rodada tem 10 perguntas só dele (3 fáceis, 3 médias, 3 difíceis, 1 muito difícil), priorizando as que ainda não respondeu. Sessão e ranking ficam no backend; o ranking é separado por quiz (`/api/quiz/ranking?categorias=1`) e, se o backend responder no formato antigo, a página mostra o ranking único. O arquivo de perguntas é descriptografado com `vendor/crypto-js-aes.min.js`.
+- `assistente.js`: o balão "Pergunte ao TnD". Detalhes em [`assistente-ia.md`](assistente-ia.md).
+- **Endereços sem `.html`:** o Netlify também serve `/notificacoes`, `/faq` etc. e troca os links das páginas para essa forma. Código que olha o endereço da página precisa aceitar as duas.
 - Variáveis do backend (`API_BASE_URL`, `API_KEY`) são escritas nas páginas no build. A chave é pública (identifica o site), não é segredo.
 
 ## Backend (`tecnologias-no-diabetes-back`)
@@ -79,9 +81,11 @@ Todas na raiz de `dist/`, com o mesmo nome do endereço público: `index.html`, 
 | `POST /api/incrementNightscoutTesterUses`, `GET /api/nightscoutTesterUses` | Uso do testador de Nightscout |
 | `POST /api/incrementNightscoutViewerUses`, `GET /api/nightscoutViewerUses` | Uso do visualizador |
 | `POST /api/quiz/start-quiz` (recebe `category`), `POST /api/quiz/submit`, `GET /api/quiz/ranking` (com `?categorias=1`, um ranking por quiz), `GET /api/quiz/view-sessions` | Quiz |
-| `GET /api/proxy` | Proxy para Nightscout que bloqueia o navegador |
+| `GET /api/proxy` | Proxy para Nightscout que bloqueia o navegador. Só abre endereços públicos (http ou https), por até 55 segundos |
 | `POST /api/faq/feedback` | Voto "Isso ajudou?" (`{id, helpful}`; ID do FAQ, sem IP) |
 | `GET /api/faq/feedback` | Totais de votos para o build (cabeçalho `Authorization` com token da tabela `authenticator`) |
+| `POST /api/assistente` | Pergunta ao assistente com IA |
+| `POST /api/assistente/feedback` | "Isso ajudou?" do assistente |
 
 - Proteções: `x-api-key`, Referer e User-Agent conferidos; limites por IP (`express-rate-limit`); CORS só para o site.
 - **Nada de IP é gravado** (decisão de 11/2026).
@@ -91,6 +95,7 @@ Todas na raiz de `dist/`, com o mesmo nome do endereço público: `index.html`, 
 
 - Tabelas com RLS ligado; o site e o backend usam a chave anônima e só chamam funções `SECURITY DEFINER` liberadas para `anon`.
 - `contadores` (nome, total, hoje, mês…): contadores de acessos e de uso das ferramentas, com virada de dia e de mês no horário de São Paulo; funções `contador_incrementar` e `contador_ler`.
+- `assistente_perguntas`: perguntas ao assistente, já limpas e sem IP, por 90 dias, com consultas prontas para o painel (`docs/assistente_registro.sql`, no repositório do backend).
 - `faq_feedback`: votos por ID de dúvida; funções `vote_faq` e `get_faq_feedback`.
 - Tabelas do quiz (`quiz_sessions` e `quiz_ranking`, com a coluna `categoria`: `diabetes` ou `tecnologias`), a função `quiz_ranking_por_categoria()` (10 melhores de hoje e do mês, horário de Brasília) e `authenticator` (nome + token, para rotas internas). SQL em `docs/quiz_categorias.sql`, no repositório do backend.
 - Scripts em `docs/` do backend: `contadores.sql`, `faq_feedback.sql`, `limpeza.sql`. SQL destrutivo é sempre rodado pelo Rafael.
@@ -105,6 +110,8 @@ Todas na raiz de `dist/`, com o mesmo nome do endereço público: `index.html`, 
 - Não existe mais app da Web publicado (até 27/11/2026 um app da Web expunha o token do GitHub; foi arquivado e o token trocado).
 
 ## GitHub Actions
+
+Além do `deploy.yml`, o Netlify está ligado ao repositório: **um push na `main` também publica o site**, com o comando do `netlify.toml`.
 
 | Workflow | Quando | O que faz |
 | --- | --- | --- |

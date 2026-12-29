@@ -19,6 +19,11 @@ describe('collectLinks', () => {
             { tab: 'FAQ', row: 2, title: 'Pergunta', url: 'https://loja.com/lista' }
         ]);
     });
+
+    test('"https://" citado no meio da explicação não é link', () => {
+        const faq = [['Nightscout', 'Escreva o endereço completo, com **https://** no começo.', 'id']];
+        expect(collectLinks({ faq })).toEqual([]);
+    });
 });
 
 describe('checkUrl', () => {

@@ -14,7 +14,7 @@
     var checks = Ns.checklist(T.$('[data-checks]', root));
     var counter = Ns.usage('nightscoutTesterUses', 'incrementNightscoutTesterUses', document.querySelector('[data-usage]'));
     var verdict = T.$('[data-verdict]', root);
-    var DB_HELP = 'https://tecnologiasnodiabetes.com.br/apagando-bancodedados';
+    var DB_HELP = 'https://tecnologiasnodiabetes.com.br/apagando-banco-de-dados-nightscout';
     var testedAt = null;
     var running = false;
 

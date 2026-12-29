@@ -25,7 +25,7 @@
     "cy:run:html": "cypress run --reporter mochawesome",
     "test:e2e-only": "wait-on http://localhost:8080 && cypress run",
     "e2e:serve": "npm-run-all --parallel --race serve-site test:e2e-only",
-    "test:build-e2e": "npm run dev && npm run e2e:serve"
+    "test:build-e2e": "npm run read_only && npm run e2e:serve"
   },
   "keywords": [],
   "author": "",

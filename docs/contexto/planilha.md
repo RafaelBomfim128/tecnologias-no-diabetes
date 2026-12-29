@@ -34,7 +34,7 @@ Guia curto para admins leigos: publicar, o que vai em cada aba, cuidados e o pas
 | Coluna | Conteúdo |
 | --- | --- |
 | A | Título do app, como aparece no site (ex.: "Smart 2.0 (Android)") |
-| B | Caminho curto: vira o link `tecnologiasnodiabetes.com.br/<caminho>` (letras minúsculas, números e hífen) |
+| B | Caminho curto: vira o link `tecnologiasnodiabetes.com.br/<caminho>` (letras minúsculas, números e hífen). O site tira parênteses, espaços e acentos: "Glucy (juggluco-ng)" vira `/glucy-juggluco-ng`. Se um caminho já divulgado mudar, acrescente o antigo em `src/config/old-paths.json`, para o link continuar abrindo |
 | C | Link completo de download (Play Store, App Store, GitHub…) |
 | D | Descrição curta |
 | E | Novo link (**automático**, gravado pelo build) |
@@ -96,7 +96,7 @@ Linhas com o mesmo link curto formam uma "família" (ex.: Sibionics 1 e 2). `/gr
 | H | Palavras para busca |
 | I | Destaque (entra em "Mais procuradas") |
 | J | Situação: Rascunho ou Publicada |
-| K | Atualizado em (**automático** pelo `onEdit` quando A, B ou D mudam) |
+| K | Atualizado em (**automático** pelo `onEdit` quando A, B ou D mudam). Cuidado com "Localizar e substituir" em várias linhas de uma vez: o `onEdit` marca a data em todas as linhas entre a primeira e a última trocadas, também nas que não mudaram |
 | L | Link da dúvida (**automático** pelo build; o endereço fica fixo mesmo se a pergunta mudar) |
 | M | Ajudou? (**automático**: "12 sim · 3 não (80% ajudou)") |
 
@@ -123,7 +123,7 @@ A Título · B Conteúdo · C Data (automática) · D ID. O mais recente aparece
 
 A Pergunta · B–E Alternativas A a D · F Alternativa(s) correta(s) · G Explicação · H Dificuldade · I Categoria · J ID. O build gera o arquivo criptografado; a pontuação e o ranking ficam no backend.
 
-- **Categoria (I)** decide o quiz: "Tecnologias utilizadas no diabetes" vai para o quiz de tecnologias (o código procura "tecnolog" no texto); qualquer outra, como "Diabetes (condição médica)", vai para o quiz de diabetes. A lista fica na aba Parametros (oculta), coluna E.
+- **Categoria (I)** decide o quiz: "Tecnologias utilizadas no diabetes" vai para o quiz de tecnologias (o código procura "tecnolog" no texto); qualquer outra, como "Diabetes (condição médica)", vai para o quiz de diabetes. A lista fica na aba Parametros, coluna E.
 - **Correta (F):** letras separadas por vírgula ("A" ou "A, C"). Pergunta com mais de uma certa diz no texto "(Marque todas que se apliquem)".
 - **Quantidade mínima:** cada quiz precisa de pelo menos 3 perguntas Fáceis, 3 Médias, 3 Difíceis e 1 Muito difícil; o ideal é muito mais, para as rodadas não repetirem.
 - **ID (J):** o `onEdit` só cria o ID da primeira linha de uma colagem e só com A a I preenchidas. Ao colar várias perguntas de uma vez, cole já com os IDs.
@@ -154,9 +154,9 @@ Contatos do SAC de cada sensor, lidos pelo **assistente de troca em garantia** (
 
 Criada e reescrita toda segunda-feira pelo `check-links.yml`: data da conferência, depois Aba, Linha, Título, Link e Problema (vídeo removido ou privado, página que não existe, arquivo do Google não compartilhado, site fora do ar). Sites que bloqueiam robôs não entram.
 
-### Parametros (oculta)
+### Parametros
 
-Antiga lista de categorias. Nenhuma versão do site lê; está oculta, não apagada.
+O site não lê esta aba, mas **não a apague**: as listas suspensas do Quiz (Dificuldade, coluna C, e Categoria, coluna E) saem daqui. A coluna A é a lista antiga de categorias, sem uso.
 
 ## O que o build grava na planilha
 

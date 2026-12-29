@@ -56,7 +56,7 @@ Bombas com grupo próprio: **MiniMed 780G** (Medtronic; app MiniMed Mobile, com 
 
 ### Juggluco e JugglucoNG
 - **Juggluco (tradicional):** na Play Store. Para mandar ao xDrip: Menu › Definições › Exchange data › Patched Libre › Guardar. Calibração a partir da versão 10.00.
-- **JugglucoNG:** desde 09/2026, baixado do GitHub (aba Downloads). Aceita Sibionics, Medtrum, AiDEX/Smart e AnyTime. Para o xDrip: Definições › Patched Libre. Em Definições › Ligação e transferência, ligar a prioridade de ligação alta. Em Partilha › Aplicações neste telemóvel, escolher para onde enviar (xDrip, AndroidAPS, GlucoDataHandler). Tem app no relógio, modo seguidor e cópia de segurança.
+- **JugglucoNG (hoje Glucy):** mudou de nome em 12/2026; nos textos do site e da planilha, escreva "Glucy (antigo JugglucoNG)". O **nome da categoria** continua "JugglucoNG" (coluna A da aba Categorias), porque o endereço da página e as listas dependem dele; o que aparece no site é o título (coluna B). Desde 09/2026, baixado do GitHub (aba Downloads). Aceita Sibionics, Medtrum, AiDEX/Smart e AnyTime. Para o xDrip: Definições › Patched Libre. Em Definições › Ligação e transferência, ligar a prioridade de ligação alta. Em Partilha › Aplicações neste telemóvel, escolher para onde enviar (xDrip, AndroidAPS, GlucoDataHandler). Tem app no relógio, modo seguidor e cópia de segurança.
 
 ### Outros
 - **GlucoDataHandler** (Play Store): recebe do LibreLinkUp e de outros apps e mostra no relógio, em widgets e envia ao xDrip.

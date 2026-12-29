@@ -189,4 +189,4 @@ Na coluna "Para decidir", copie cada marca com uma frase de contexto, para quem 
 3. Nenhuma regra de conteúdo foi quebrada, e as palavras "extensão" e "reset" não aparecem?
 4. O "Ver também" usa caminho curto e o botão aparece na página da dúvida depois de publicar? Se o caminho estiver errado, a aba Publicar mostra um aviso.
 5. Aparelhos e Assunto preenchidos?
-6. Troque J para "Publicada" e publique pela aba Publicar. O assistente passa a usar a pergunta nova em até 6 horas.
+6. Troque J para "Publicada" e publique pela aba Publicar. O assistente passa a usar a pergunta nova em até 30 minutos depois de o site ser publicado.

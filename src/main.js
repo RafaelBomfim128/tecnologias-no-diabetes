@@ -13,6 +13,7 @@ const { parseFaqRows, renderFaq, faqImageLinks, faqLinkColumn } = require('./for
 const formatNotificationsData = require('./formatters/notificationsFormatter')
 const { formatGroups, formatGroupRedirects } = require('./formatters/groupsFormatter')
 const formatSupport = require('./formatters/supportFormatter');
+const formatOldPaths = require('./formatters/oldPathsFormatter');
 const generateEncryptedQuizFile = require('./generators/generateEncryptedQuizFile');
 const { generateServiceWorker } = require('./generators/generateServiceWorker');
 const { applySheetCategories } = require('./services/sheetCategories');
@@ -88,7 +89,7 @@ async function main() {
     // Link curto do assistente de garantia: tecnologiasnodiabetes.com.br/garantia
     const toolRedirects = 'garantia  /assistente-garantia.html  302';
     // Materiais que viraram link: o endereço antigo do PDF leva ao site oficial
-    await generateRedirects(downloads, tutorials, [formatGroupRedirects(groupsFormatted), toolRedirects, materialRedirects()].filter(Boolean).join('\n'))
+    await generateRedirects(downloads, tutorials, [formatGroupRedirects(groupsFormatted), toolRedirects, formatOldPaths([...downloads, ...tutorials]), materialRedirects()].filter(Boolean).join('\n'))
 
     // No modo offline só regera o quiz se houver cópia da aba Quiz (senão usa o último arquivo gerado).
     if (!offline || quiz.length > 0) {
