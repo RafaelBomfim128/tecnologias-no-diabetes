@@ -230,7 +230,7 @@
                 return {
                     ok: false,
                     message: rawUrl.toLowerCase().includes('.nightscout4u.com')
-                        ? '❌ O Nightscout retornou erro 502 (Bad Gateway). Detectamos uso da plataforma Nightscout4u, que hoje é paga. Recomendamos migrar para outra plataforma, como o fly.io.'
+                        ? '❌ O Nightscout retornou erro 502 (Bad Gateway). Detectamos uso da plataforma Nightscout4u, que hoje é paga. Você pode criar outro de graça com "Criar Nightscout grátis", na página Ferramentas deste site.'
                         : '❌ O Nightscout retornou erro 502 (Bad Gateway). Pode estar fora do ar ou com erro interno.',
                     requestState
                 };

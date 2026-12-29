@@ -7,7 +7,8 @@ const TAB = 'Links com problema';
 const TIMEOUT_MS = 20000;
 const PARALLEL = 6;
 const HEADERS = { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Mobile Safari/537.36' };
-const URL_RE = /\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)]/g;
+// O endereço começa por letra ou número: "comece com **https://**" é explicação, não link
+const URL_RE = /\bhttps?:\/\/[a-z0-9][^\s<>"']*[^\s<>"'.,;:!?)]/gi;
 
 const cell = (row, i) => String((row && row[i]) || '').trim();
 

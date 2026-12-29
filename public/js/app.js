@@ -87,7 +87,8 @@
         $$('[data-mark-read]').forEach(function (el) {
             el.addEventListener('click', function () { if (latest) storage('lastViewedNotification', latest); });
         });
-        if (/notificacoes\.html$|detalhes-aviso-/.test(location.pathname) && latest) {
+        // O Netlify também serve as páginas sem ".html" (/notificacoes)
+        if (/\/notificacoes(\.html)?\/?$|\/detalhes-aviso-/.test(location.pathname) && latest) {
             storage('lastViewedNotification', latest);
             $$('[data-unread]').forEach(function (el) { el.hidden = true; });
         }
@@ -348,6 +349,7 @@
         { k: 'tut', title: 'Tutoriais', icon: 'circle-play' },
         { k: 'faq', title: 'Dúvidas', icon: 'circle-help' },
         { k: 'tool', title: 'Ferramentas', icon: 'wrench' },
+        { k: 'group', title: 'Grupos do WhatsApp', icon: 'message-circle' },
         { k: 'pdf', title: 'Materiais', icon: 'file-text' },
         { k: 'page', title: 'Páginas', icon: 'layout-grid' }
     ];
