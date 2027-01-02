@@ -10,6 +10,11 @@ describe('assistente: resposta formatada', () => {
         expect(html).toBe('<p>Faça assim:</p><ol><li>Abra o <strong>app</strong></li><li>Toque em Calibrar</li></ol><ul><li>Android</li><li>iPhone</li></ul>');
     });
 
+    test('a contagem dos passos continua depois de uma lista ou de uma linha em branco', () => {
+        const html = A.formatAnswer('1. Abra o app\n2. Escolha:\n- Android\n- iPhone\n3. Espere\n\n4. Confira');
+        expect(html).toBe('<ol><li>Abra o app</li><li>Escolha:</li></ol><ul><li>Android</li><li>iPhone</li></ul><ol start="3"><li>Espere</li></ol><ol start="4"><li>Confira</li></ol>');
+    });
+
     test('links do site viram caminho do próprio site, com o título da página', () => {
         const links = [{ titulo: 'Como calibrar', url: `${SITE}duvida-calibrar.html` }];
         const html = A.formatAnswer(`Leia ${SITE}duvida-calibrar.html antes. Vídeo: https://youtu.be/abc`, links);

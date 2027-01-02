@@ -46,6 +46,14 @@ describe('buildAssistantCorpus', () => {
         expect(faq.busca).toBe('sem leitura, sumiu glicose Libre Conexão e sinal')
     })
 
+    it('keeps the step numbers after a list in the middle of the steps', () => {
+        const { buildAssistantCorpus } = load()
+        const { renderRichText } = require('../../src/utils/richText')
+        const answer = renderRichText('1. Abra o app\n2. Escolha:\n- Opção A\n- Opção B\n3. Espere')
+        const [faq] = buildAssistantCorpus({ faqItems: [{ ...faqItem, answer, details: '', relatedLinks: [], group: null }] }).trechos
+        expect(faq.texto).toContain('2. Escolha: - Opção A - Opção B 3. Espere')
+    })
+
     it('keeps tips, warnings and links written in the answer readable for the model', () => {
         const { buildAssistantCorpus } = load()
         const { renderRichText } = require('../../src/utils/richText')

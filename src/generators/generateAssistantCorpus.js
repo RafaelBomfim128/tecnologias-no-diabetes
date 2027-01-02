@@ -36,8 +36,8 @@ function htmlToText(html) {
     const links = [];
     const h = String(html || '')
         .replace(/<strong class="callout__label">([^<]*)<\/strong>/g, ' $1: ')
-        .replace(/<ol[^>]*>([\s\S]*?)<\/ol>/g, (_, inner) => {
-            let n = 0;
+        .replace(/<ol([^>]*)>([\s\S]*?)<\/ol>/g, (_, attrs, inner) => {
+            let n = Number((attrs.match(/\bstart="(\d+)"/) || [])[1] || 1) - 1;
             return ` ${inner.replace(/<li[^>]*>/g, () => ` ${++n}. `)} `;
         })
         .replace(/<ul[^>]*>([\s\S]*?)<\/ul>/g, (_, inner) => ` ${inner.replace(/<li[^>]*>/g, ' - ')} `)

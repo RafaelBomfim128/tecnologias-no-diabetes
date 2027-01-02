@@ -113,6 +113,8 @@ linha em branco          → novo parágrafo
 https://...              → link clicável
 ```
 
+Os passos mantêm o número escrito: depois de uma lista, um aviso ou um print no meio, continue do número seguinte ("5. …"). Para começar outra contagem, escreva "1." de novo.
+
 HTML escrito à mão (respostas antigas) continua funcionando.
 
 ### Avisos
