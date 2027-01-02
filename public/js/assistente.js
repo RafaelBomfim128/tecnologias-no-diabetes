@@ -72,7 +72,7 @@
             paragraph = [];
         }
         function closeList() {
-            if (list) html.push('<' + list.tag + '>' + list.items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</' + list.tag + '>');
+            if (list) html.push('<' + list.tag + (list.start > 1 ? ' start="' + list.start + '"' : '') + '>' + list.items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</' + list.tag + '>');
             list = null;
         }
 
@@ -85,12 +85,12 @@
 
             if (!line) { closeParagraph(); closeList(); return; }
             var bullet = line.match(/^[-*•]\s+(.*)$/);
-            var step = line.match(/^\d{1,2}[.)]\s+(.*)$/);
+            var step = line.match(/^(\d{1,2})[.)]\s+(.*)$/);
             if (bullet || step) {
                 closeParagraph();
                 var tag = step ? 'ol' : 'ul';
-                if (!list || list.tag !== tag) { closeList(); list = { tag: tag, items: [] }; }
-                list.items.push(inline((bullet || step)[1], titles));
+                if (!list || list.tag !== tag) { closeList(); list = { tag: tag, items: [], start: step ? Number(step[1]) : 1 }; }
+                list.items.push(inline(bullet ? bullet[1] : step[2], titles));
                 return;
             }
             closeList();

@@ -6,6 +6,18 @@ describe('renderRichText', () => {
         expect(html).toBe('<p>Faça assim:</p><ol class="steps"><li>Abra o <strong>xDrip</strong></li><li>Toque em Iniciar</li></ol><ul class="bullets"><li>Opção A</li><li>Opção B</li></ul>')
     })
 
+    it('keeps counting the steps after a list, a box or an image in the middle', () => {
+        const html = renderRichText('1. Abra o app\n2. Escolha:\n- Opção A\n- Opção B\n3. Espere\n4. Confira\nDica: aguarde\n\n5. Pronto')
+        expect(html).toContain('</ul><ol class="steps" start="3" style="counter-reset:step 2"><li>Espere</li><li>Confira</li></ol>')
+        expect(html).toContain('<ol class="steps" start="5" style="counter-reset:step 4"><li>Pronto</li></ol>')
+        expect(html.startsWith('<ol class="steps"><li>Abra o app</li>')).toBe(true)
+    })
+
+    it('starts again at 1 when the text does', () => {
+        const html = renderRichText('**Samsung**\n1. Ligue\n\n**Motorola**\n1. Abra')
+        expect(html).toBe('<p><strong>Samsung</strong></p><ol class="steps"><li>Ligue</li></ol><p><strong>Motorola</strong></p><ol class="steps"><li>Abra</li></ol>')
+    })
+
     it('creates warning and tip boxes', () => {
         const html = renderRichText('Atenção: não remova o sensor\ncontinua aqui\n\nDica: deixe o Bluetooth ligado')
         expect(html).toBe('<div class="callout callout--warn"><strong class="callout__label">Atenção</strong><p>Não remova o sensor<br>continua aqui</p></div><div class="callout callout--tip"><strong class="callout__label">Dica</strong><p>Deixe o Bluetooth ligado</p></div>')
